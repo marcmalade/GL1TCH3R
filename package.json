@@ -1,11 +1,11 @@
 {
   "name": "gl1tch3r",
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "test": "node tests/audio-response.mjs && node tests/midi-map.mjs && node tests/interface-settings.mjs && node tests/hls-files.mjs && node tests/generative-seeds.mjs && node tests/symbol-plan.mjs && node tests/preset-library.mjs",
+    "test": "node tests/audio-response.mjs && node tests/midi-map.mjs && node tests/interface-settings.mjs && node tests/i18n.mjs && node tests/hls-files.mjs && node tests/generative-seeds.mjs && node tests/symbol-plan.mjs && node tests/preset-library.mjs",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "android:add": "cap add android",

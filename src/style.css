@@ -469,6 +469,17 @@ h1 {
   appearance: none;
   background: transparent;
   cursor: pointer;
+  direction: ltr;
+}
+
+html[dir="rtl"] .source-note { text-align: right; }
+html[lang="ar"] .source-sheet,
+html[lang="ar"] .source-sheet button,
+html[lang="ar"] .source-sheet select { letter-spacing: 0; }
+html[dir="rtl"] .scene-label {
+  right: max(22px, env(safe-area-inset-right));
+  left: auto;
+  text-align: right;
 }
 
 .setting-control input[type="range"]::-webkit-slider-runnable-track {

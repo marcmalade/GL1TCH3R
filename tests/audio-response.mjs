@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { AudioEngine, frequencyToPitchControl } from '../src/audio.js';
+import { AudioEngine, controlResponseGain, frequencyToPitchControl } from '../src/audio.js';
 
 function createEngine(mode) {
   const audioElement = { pause() {}, play() { return Promise.resolve(); } };
@@ -19,6 +19,9 @@ function spectrum(engine, bins) {
 
 assert.equal(frequencyToPitchControl(50), 0, '50 Hz doit être le début de la course pitch');
 assert.equal(frequencyToPitchControl(10000), 1, '10 kHz doit être la fin de la course pitch');
+assert.ok(controlResponseGain(0.5, 0.5, 2.2, 3, 0.08, 1.8) < 0.1);
+assert.equal(controlResponseGain(2.2, 0.5, 2.2, 3, 0.08, 1.8), 1);
+assert.ok(controlResponseGain(3, 0.5, 2.2, 3, 0.08, 1.8) > 1.7);
 
 const sweep = createEngine('microphone');
 const sweepControls = [50, 100, 250, 1000, 4000, 10000].map((frequency) => {
@@ -85,14 +88,37 @@ for (let i = 0; i < 36; i += 1) {
   spectrum(music, [[1, 9, 175], [9, 42, 168], [42, 160, 142]]);
   music.analyseMusic(0.78, true);
 }
-const compressedBed = music.analyseMusic(0.78, true);
-assert.ok(compressedBed[3] > 0.2 && compressedBed[3] < 0.78,
-  `un master compressé doit garder de la réserve dynamique: ${compressedBed[3]}`);
-assert.ok(compressedBed[4] < 0.08, `un fond musical stable ne doit pas simuler un impact: ${compressedBed[4]}`);
+const denseBed = music.analyseMusic(0.78, true);
+assert.ok(denseBed[3] > 0.1 && denseBed[3] < 0.42,
+  `un fond musical dense doit garder une large réserve dynamique sans compression: ${denseBed[3]}`);
+assert.ok(denseBed[4] < 0.08, `un fond musical stable ne doit pas simuler un impact: ${denseBed[4]}`);
 spectrum(music, [[1, 9, 235], [9, 42, 205], [42, 160, 190]]);
 const musicPeak = music.analyseMusic(0.96, true);
 assert.ok(musicPeak[4] > 0.75, `une crête musicale doit déclencher un impact: ${musicPeak[4]}`);
 assert.ok(musicPeak[7] > 0.75, `une valeur extrême doit être exposée aux shaders: ${musicPeak[7]}`);
+
+function musicAtSettings(sensitivity, transient, lead) {
+  const engine = createEngine('system');
+  engine.setSensitivity(sensitivity);
+  engine.setResponse({ transient, lead });
+  for (let i = 0; i < 36; i += 1) {
+    spectrum(engine, [[1, 9, 175], [9, 42, 168], [42, 160, 142]]);
+    engine.analyseMusic(0.78, true);
+  }
+  const bed = engine.analyseMusic(0.78, true);
+  spectrum(engine, [[1, 9, 235], [9, 42, 215], [42, 160, 205]]);
+  return { bed, peak: engine.analyseMusic(0.96, true) };
+}
+
+const minimumMusic = musicAtSettings(0.5, 0.5, 0.5);
+const maximumMusic = musicAtSettings(3, 3, 2.5);
+assert.ok(minimumMusic.bed[3] < 0.06, `la sensibilité minimale doit réellement calmer le fond: ${minimumMusic.bed[3]}`);
+assert.ok(maximumMusic.bed[3] > minimumMusic.bed[3] * 8,
+  `la sensibilité maximale doit être visiblement distincte: ${minimumMusic.bed[3]} / ${maximumMusic.bed[3]}`);
+assert.ok(minimumMusic.peak[4] < 0.08, `les impacts minimum doivent rester rares: ${minimumMusic.peak[4]}`);
+assert.ok(maximumMusic.peak[4] > 0.9, `les impacts maximum doivent frapper franchement: ${maximumMusic.peak[4]}`);
+assert.ok(maximumMusic.peak[5] > minimumMusic.peak[5] * 8,
+  `voix/lead doit avoir une vraie course: ${minimumMusic.peak[5]} / ${maximumMusic.peak[5]}`);
 
 console.log('Audio profiles OK', {
   pitchSweep: sweepControls.map((value) => Number(value.toFixed(3))),
@@ -100,6 +126,6 @@ console.log('Audio profiles OK', {
   adjustableGate: [Number(openGate[3].toFixed(3)), closedGate[3]],
   heldTone: [Number(stableTone[3].toFixed(3)), Number(heldRelease[3].toFixed(3)), releasedTone[3]],
   micPitchJump: Number(highVoice[7].toFixed(3)),
-  musicBed: Number(compressedBed[3].toFixed(3)),
+  musicBed: Number(denseBed[3].toFixed(3)),
   musicPeak: Number(musicPeak[4].toFixed(3))
 });

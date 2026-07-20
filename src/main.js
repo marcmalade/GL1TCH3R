@@ -5,6 +5,7 @@ import { GlitchEngine } from './engine.js';
 import { MidiController } from './midi.js';
 import { MidiMapping, midiNoteName } from './midi-map.js';
 import { PresetLibrary } from './presets.js';
+import { applyStaticTranslations, languageMeta, normalizeLanguage, translate } from './i18n.js';
 
 const DisplayOutput = registerPlugin('DisplayOutput');
 
@@ -38,6 +39,7 @@ const leadValue = document.querySelector('#lead-value');
 const densityInput = document.querySelector('#density');
 const densityValue = document.querySelector('#density-value');
 const resolutionInput = document.querySelector('#resolution');
+const languageInput = document.querySelector('#language');
 const colorsToggle = document.querySelector('#colors-toggle');
 const colorsValue = document.querySelector('#colors-value');
 const diceToggle = document.querySelector('#dice-toggle');
@@ -67,13 +69,14 @@ const easterCredit = document.querySelector('#easter-credit');
 const errorBox = document.querySelector('#error');
 
 const DEFAULT_SETTINGS = {
-  responseVersion: 9,
+  responseVersion: 10,
   sensitivity: 2.2,
   micGateDb: -50,
   transient: 1.9,
   lead: 1.5,
   density: 0.75,
   resolution: 'max',
+  language: normalizeLanguage(globalThis.navigator?.language),
   colors: false,
   showDice: true,
   midiChannel: 'any',
@@ -113,9 +116,29 @@ let activeSource = 'silent';
 let midiConnection = 'idle';
 let cameraStream = null;
 
+function tr(key, variables) {
+  return translate(settings.language, key, variables);
+}
+
+function applyLanguage() {
+  const meta = languageMeta(settings.language);
+  settings.language = meta.code;
+  document.documentElement.lang = meta.code;
+  document.documentElement.dir = meta.direction;
+  applyStaticTranslations(document, meta.code);
+  languageInput.value = meta.code;
+  cameraButton.querySelector('small').textContent = tr(cameraStream ? 'source.cameraActive' : 'source.cameraHint');
+  if (engine?.customSymbols) {
+    const count = engine.symbolPatterns.length;
+    symbolStatus.textContent = tr('status.symbolCount', { count, plural: count > 1 ? 'S' : '' });
+  } else {
+    symbolStatus.textContent = tr('symbol.procedural');
+  }
+}
+
 function midiAssignmentText() {
-  if (midiMapping.note === null) return 'AUCUNE NOTE ASSIGNÉE';
-  const channel = midiMapping.channel === 'any' ? 'OMNI' : `CH ${String(midiMapping.channel).padStart(2, '0')}`;
+  if (midiMapping.note === null) return tr('midi.none');
+  const channel = midiMapping.channel === 'any' ? tr('midi.omni') : `CH ${String(midiMapping.channel).padStart(2, '0')}`;
   return `${channel} · ${midiNoteName(midiMapping.note)} / ${midiMapping.note}`;
 }
 
@@ -124,9 +147,9 @@ function updateMidiUi() {
   midiNoteOutput.value = midiMapping.note === null ? '—' : `${midiNoteName(midiMapping.note)} / ${midiMapping.note}`;
   midiClearButton.hidden = midiMapping.note === null;
   midiLearnButton.classList.toggle('is-learning', midiMapping.learning);
-  midiLearnButton.textContent = midiMapping.learning ? 'ANNULER MIDI LEARN' : 'MIDI LEARN';
-  if (midiMapping.learning) midiStatus.textContent = midiConnection === 'waiting' ? 'BRANCHEZ OU JOUEZ SUR VOTRE CONTRÔLEUR' : 'EN ATTENTE D’UNE NOTE ON';
-  else midiStatus.textContent = midiConnection === 'error' ? 'MIDI INDISPONIBLE' : midiAssignmentText();
+  midiLearnButton.textContent = tr(midiMapping.learning ? 'midi.cancel' : 'midi.learn');
+  if (midiMapping.learning) midiStatus.textContent = tr(midiConnection === 'waiting' ? 'midi.connect' : 'midi.waiting');
+  else midiStatus.textContent = midiConnection === 'error' ? tr('midi.unavailable') : midiAssignmentText();
 }
 
 const midi = new MidiController(midiMapping, {
@@ -151,6 +174,7 @@ function persistSettings() {
 }
 
 function applySettings() {
+  applyLanguage();
   audio.setSensitivity(settings.sensitivity);
   audio.setMicrophoneGate(settings.micGateDb);
   audio.setResponse({ transient: settings.transient, lead: settings.lead });
@@ -172,10 +196,10 @@ function applySettings() {
   resolutionInput.value = settings.resolution;
   colorsToggle.setAttribute('aria-checked', String(Boolean(settings.colors)));
   colorsToggle.classList.toggle('is-active', Boolean(settings.colors));
-  colorsValue.value = settings.colors ? 'ON' : 'OFF';
+  colorsValue.value = tr(settings.colors ? 'toggle.on' : 'toggle.off');
   diceToggle.setAttribute('aria-checked', String(Boolean(settings.showDice)));
   diceToggle.classList.toggle('is-active', Boolean(settings.showDice));
-  diceValue.value = settings.showDice ? 'SHOW' : 'HIDE';
+  diceValue.value = tr(settings.showDice ? 'toggle.show' : 'toggle.hide');
   syncDiceVisibility();
   midiMapping.setChannel(settings.midiChannel);
   midiMapping.setNote(settings.midiNote);
@@ -231,7 +255,7 @@ async function refreshDisplayOutput() {
   if (!displayOutputButton || !displayOutputValue) return;
   if (Capacitor.getPlatform() !== 'android') {
     const extended = Boolean(window.screen?.isExtended);
-    displayOutputValue.value = extended ? 'ÉTENDU' : 'MIROIR OS';
+    displayOutputValue.value = extended ? 'EXTENDED' : 'OS MIRROR';
     displayOutputButton.classList.toggle('is-active', extended);
     return;
   }
@@ -262,12 +286,12 @@ function loadSnapshot(dataUrl) {
 
 function renderPresetLibrary() {
   const records = presetLibrary.list();
-  presetCount.value = `${records.length} SEED${records.length > 1 ? 'S' : ''}`;
+  presetCount.value = tr('status.noSavedSeeds', { count: records.length, plural: records.length > 1 ? 'S' : '' });
   presetList.replaceChildren();
   if (!records.length) {
     const empty = document.createElement('p');
     empty.className = 'preset-empty';
-    empty.textContent = 'AUCUN SEED SAUVEGARDÉ';
+    empty.textContent = tr('library.empty');
     presetList.append(empty);
     return;
   }
@@ -280,23 +304,23 @@ function renderPresetLibrary() {
     const id = document.createElement('span');
     id.textContent = record.id;
     const date = document.createElement('small');
-    date.textContent = new Date(record.savedAt).toLocaleString('fr-FR', {
+    date.textContent = new Date(record.savedAt).toLocaleString(languageMeta(settings.language).locale, {
       day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
     });
     load.append(id, date);
-    load.setAttribute('aria-label', `Charger le seed ${record.id}`);
+    load.setAttribute('aria-label', tr('status.loadSeed', { id: record.id }));
     load.addEventListener('click', () => {
-      loadPresetRecord(record).catch((error) => showError(error?.message || 'Chargement impossible.'));
+      loadPresetRecord(record).catch((error) => showError(error?.message || tr('status.loadError')));
     });
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'preset-delete';
-    remove.textContent = 'DELETE';
-    remove.setAttribute('aria-label', `Supprimer le seed ${record.id}`);
+    remove.textContent = tr('library.delete');
+    remove.setAttribute('aria-label', tr('status.deleteSeed', { id: record.id }));
     remove.addEventListener('click', () => {
       presetLibrary.remove(record.id);
       renderPresetLibrary();
-      presetNote.textContent = `${record.id} SUPPRIMÉ`;
+      presetNote.textContent = tr('status.deleted', { id: record.id });
     });
     row.append(load, remove);
     presetList.append(row);
@@ -309,7 +333,7 @@ function showPresetSheet() {
   engine.stop();
   sourceSheet.hidden = true;
   currentSeedOutput.value = engine.describe().id;
-  presetNote.textContent = 'LOAD REPRODUIT LE SEED, SES RÉGLAGES ET SA MATIÈRE VISUELLE';
+  presetNote.textContent = tr('library.reproduce');
   renderPresetLibrary();
   presetSheet.hidden = false;
 }
@@ -330,11 +354,11 @@ async function loadPresetRecord(record) {
   stopCamera();
   if (record.inputSnapshot) {
     engine.setSymbolSources([await loadSnapshot(record.inputSnapshot)]);
-    symbolStatus.textContent = 'MATIÈRE DU SEED / NIVEAUX DE GRIS';
+    symbolStatus.textContent = tr('status.seedMaterial');
     resetSymbolButton.hidden = false;
   } else {
     engine.resetSymbolSource();
-    symbolStatus.textContent = 'MOTIF PROCÉDURAL / DÉFAUT';
+    symbolStatus.textContent = tr('symbol.procedural');
     resetSymbolButton.hidden = true;
   }
   const info = engine.loadPreset(record.engine);
@@ -399,7 +423,7 @@ function setActiveSource(source) {
 
 async function selectMicrophone() {
   micButton.disabled = true;
-  sourceNote.textContent = 'OUVERTURE DU MICROPHONE…';
+  sourceNote.textContent = tr('status.openMicrophone');
   try {
     await audio.useMicrophone();
     setActiveSource('microphone');
@@ -407,8 +431,8 @@ async function selectMicrophone() {
     revealLabel(currentInfo());
   } catch (error) {
     const reason = error?.name === 'NotAllowedError'
-      ? 'Autorisation microphone refusée par Android.'
-      : 'Microphone indisponible. Vérifiez qu’aucune autre app ne le monopolise.';
+      ? tr('status.micDenied')
+      : tr('status.micUnavailable');
     sourceNote.textContent = reason;
     showError(`${reason}${error?.message ? ` — ${error.message}` : ''}`);
   } finally {
@@ -419,15 +443,15 @@ async function selectMicrophone() {
 async function selectSystemPlayback() {
   systemButton.disabled = true;
   sourceNote.textContent = audio.isAndroid
-    ? 'Android va demander de partager l’écran. GL1TCH3R ne conserve aucune image : seul le son autorisé est analysé.'
-    : 'Choisissez un onglet ou un écran et activez « partager l’audio ».';
+    ? tr('status.systemAndroid')
+    : tr('status.systemDesktop');
   try {
     await audio.useSystemPlayback();
     setActiveSource('system');
     hideSourceSheet();
     revealLabel(currentInfo());
   } catch (error) {
-    const message = error?.message || 'La capture du son système a été annulée.';
+    const message = error?.message || tr('status.systemCancelled');
     sourceNote.textContent = message;
     showError(message);
   } finally {
@@ -436,16 +460,16 @@ async function selectSystemPlayback() {
 }
 
 async function selectFile(files) {
-  sourceNote.textContent = 'CHARGEMENT DU FICHIER OU DE LA PLAYLIST HLS…';
+  sourceNote.textContent = tr('status.fileLoading');
   try {
     const info = await audio.useFiles(files);
     setActiveSource('file');
     hideSourceSheet();
     revealLabel(currentInfo());
-    sourceNote.textContent = info.hls ? `${info.name} · PLAYLIST HLS ACTIVE` : `${info.name} · LECTURE EN BOUCLE`;
+    sourceNote.textContent = tr(info.hls ? 'status.hlsActive' : 'status.loopPlayback', { name: info.name });
   } catch (error) {
-    sourceNote.textContent = 'Ce fichier ou cette playlist ne peut pas être lu sur cet appareil.';
-    showError(error?.message || 'Impossible de lire ce fichier.');
+    sourceNote.textContent = tr('status.fileUnreadable');
+    showError(error?.message || tr('status.fileReadError'));
   }
 }
 
@@ -456,23 +480,23 @@ function stopCamera() {
   cameraElement.srcObject = null;
   engine?.clearCameraSource();
   cameraButton.classList.remove('is-active');
-  cameraButton.querySelector('small').textContent = 'IMAGE LIVE / SON CONSERVÉ';
+  cameraButton.querySelector('small').textContent = tr('source.cameraHint');
 }
 
 async function selectCamera() {
   if (cameraStream) {
     stopCamera();
-    sourceNote.textContent = 'Caméra arrêtée. Les visuels restent pilotés par la source audio active.';
+    sourceNote.textContent = tr('status.cameraStopped');
     hideSourceSheet();
     revealLabel(currentInfo());
     return;
   }
   if (!navigator.mediaDevices?.getUserMedia) {
-    showError('Caméra indisponible sur cet appareil.');
+    showError(tr('status.cameraUnavailable'));
     return;
   }
   cameraButton.disabled = true;
-  sourceNote.textContent = 'OUVERTURE DE LA CAMÉRA ARRIÈRE…';
+  sourceNote.textContent = tr('status.cameraOpening');
   try {
     const constraints = {
       audio: false,
@@ -493,15 +517,15 @@ async function selectCamera() {
     await cameraElement.play();
     engine?.setCameraSource(cameraElement);
     cameraButton.classList.add('is-active');
-    cameraButton.querySelector('small').textContent = 'ACTIVE · TOUCHER POUR COUPER';
+    cameraButton.querySelector('small').textContent = tr('source.cameraActive');
     hideSourceSheet();
     easterCredit.hidden = true;
     revealLabel(engine.randomize());
   } catch (error) {
     stopCamera();
     const reason = error?.name === 'NotAllowedError'
-      ? 'Autorisation caméra refusée par Android.'
-      : 'Impossible d’ouvrir la caméra.';
+      ? tr('status.cameraDenied')
+      : tr('status.cameraError');
     sourceNote.textContent = reason;
     showError(`${reason}${error?.message ? ` — ${error.message}` : ''}`);
   } finally {
@@ -529,18 +553,18 @@ async function selectSymbols(files) {
   const selected = [...files].slice(0, 8);
   if (!selected.length || !engine) return;
   symbolButton.disabled = true;
-  symbolStatus.textContent = 'CONVERSION N&B…';
+  symbolStatus.textContent = tr('status.symbolConversion');
   try {
     const images = await Promise.all(selected.map(loadImage));
     const count = engine.setSymbolSources(images);
-    symbolStatus.textContent = `${count} MOTIF${count > 1 ? 'S' : ''} / NIVEAUX DE GRIS`;
+    symbolStatus.textContent = tr('status.symbolCount', { count, plural: count > 1 ? 'S' : '' });
     resetSymbolButton.hidden = false;
     easterCredit.hidden = true;
     const info = engine.randomize();
     revealLabel(info);
   } catch (error) {
-    symbolStatus.textContent = 'IMPORT IMPOSSIBLE';
-    showError(error?.message || 'Impossible de convertir cette image.');
+    symbolStatus.textContent = tr('status.importFailed');
+    showError(error?.message || tr('status.imageConvertError'));
   } finally {
     symbolButton.disabled = false;
   }
@@ -550,13 +574,13 @@ audio.onNativeState = ({ state, message, source }) => {
   if (state === 'error') {
     audio.useSilent();
     setActiveSource('silent');
-    const fallback = source === 'microphone' ? 'La capture du microphone a échoué.' : 'La capture du son système a échoué.';
+    const fallback = source === 'microphone' ? tr('status.micUnavailable') : tr('status.systemCancelled');
     showSourceSheet(message || fallback);
     showError(message || fallback);
   }
   if (state === 'stopped' && activeSource === source) {
     setActiveSource('silent');
-    sourceNote.textContent = message || 'Capture du son système arrêtée.';
+    sourceNote.textContent = message || tr('status.systemCancelled');
   }
 };
 
@@ -576,13 +600,13 @@ symbolInput.addEventListener('change', () => {
 });
 resetSymbolButton.addEventListener('click', () => {
   engine?.resetSymbolSource();
-  symbolStatus.textContent = 'MOTIF PROCÉDURAL / DÉFAUT';
+  symbolStatus.textContent = tr('symbol.procedural');
   resetSymbolButton.hidden = true;
 });
 demoButton.addEventListener('click', () => {
   audio.useSilent();
   setActiveSource('silent');
-  sourceNote.textContent = 'Image fixe. Choisissez une source pour piloter le mouvement et la lumière.';
+  sourceNote.textContent = tr('status.fixedImage');
   hideSourceSheet();
   revealLabel(currentInfo());
 });
@@ -597,10 +621,10 @@ savePresetButton.addEventListener('click', () => {
   try {
     const record = presetLibrary.save(currentPresetRecord());
     renderPresetLibrary();
-    presetNote.textContent = `${record.id} SAUVEGARDÉ`;
+    presetNote.textContent = tr('status.saved', { id: record.id });
     if (navigator.vibrate) navigator.vibrate(16);
   } catch (error) {
-    showError(error?.message || 'Sauvegarde impossible.');
+    showError(error?.message || tr('status.saveError'));
   }
 });
 sharePresetButton.addEventListener('click', async () => {
@@ -609,9 +633,9 @@ sharePresetButton.addEventListener('click', async () => {
     const record = presetLibrary.save(currentPresetRecord());
     renderPresetLibrary();
     await presetLibrary.share(record);
-    presetNote.textContent = `${record.id} PRÊT À PARTAGER`;
+    presetNote.textContent = tr('status.shared', { id: record.id });
   } catch (error) {
-    if (error?.name !== 'AbortError') showError(error?.message || 'Partage impossible.');
+    if (error?.name !== 'AbortError') showError(error?.message || tr('status.shareError'));
   } finally {
     sharePresetButton.disabled = false;
   }
@@ -624,10 +648,10 @@ presetFileInput.addEventListener('change', async () => {
   try {
     const record = presetLibrary.import(await file.text());
     renderPresetLibrary();
-    presetNote.textContent = `${record.id} IMPORTÉ`;
+    presetNote.textContent = tr('status.imported', { id: record.id });
     await loadPresetRecord(record);
   } catch (error) {
-    showError(error?.message || 'Import impossible.');
+    showError(error?.message || tr('status.importError'));
   }
 });
 
@@ -676,7 +700,7 @@ colorsToggle.addEventListener('click', () => {
   settings.colors = !settings.colors;
   colorsToggle.setAttribute('aria-checked', String(settings.colors));
   colorsToggle.classList.toggle('is-active', settings.colors);
-  colorsValue.value = settings.colors ? 'ON' : 'OFF';
+  colorsValue.value = tr(settings.colors ? 'toggle.on' : 'toggle.off');
   engine?.setOptions({ colors: settings.colors });
   persistSettings();
 });
@@ -685,26 +709,39 @@ diceToggle.addEventListener('click', () => {
   settings.showDice = !settings.showDice;
   diceToggle.setAttribute('aria-checked', String(settings.showDice));
   diceToggle.classList.toggle('is-active', settings.showDice);
-  diceValue.value = settings.showDice ? 'SHOW' : 'HIDE';
+  diceValue.value = tr(settings.showDice ? 'toggle.show' : 'toggle.hide');
   syncDiceVisibility();
+  persistSettings();
+});
+
+languageInput.addEventListener('change', () => {
+  settings.language = normalizeLanguage(languageInput.value);
+  applyLanguage();
+  colorsValue.value = tr(settings.colors ? 'toggle.on' : 'toggle.off');
+  diceValue.value = tr(settings.showDice ? 'toggle.show' : 'toggle.hide');
+  sourceNote.textContent = tr('source.profileHint');
+  presetNote.textContent = tr('library.reproduce');
+  updateMidiUi();
+  renderPresetLibrary();
+  refreshDisplayOutput();
   persistSettings();
 });
 
 displayOutputButton.addEventListener('click', async () => {
   if (Capacitor.getPlatform() === 'android') {
-    sourceNote.textContent = 'Choisissez un écran sans fil. Une sortie filaire ne fonctionne que sur les appareils Android qui la prennent matériellement en charge.';
+    sourceNote.textContent = tr('status.displayAndroid');
     try {
       await DisplayOutput.openSettings();
     } catch (error) {
-      showError(error?.message || 'Réglages de diffusion indisponibles sur cet appareil.');
+      showError(error?.message || tr('status.displayUnavailable'));
     }
     return;
   }
   try {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
-    sourceNote.textContent = 'Placez cette fenêtre sur l’écran ou le vidéoprojecteur, puis utilisez le mode plein écran.';
+    sourceNote.textContent = tr('status.displayDesktop');
   } catch {
-    showError('Le plein écran est indisponible. Utilisez le mirroring ou l’écran étendu du système.');
+    showError(tr('status.fullscreenUnavailable'));
   }
   refreshDisplayOutput();
 });
@@ -719,7 +756,7 @@ midiLearnButton.addEventListener('click', async () => {
     await midi.learn();
     updateMidiUi();
   } catch (error) {
-    showError(error?.message || 'Impossible d’ouvrir l’entrée MIDI.');
+    showError(error?.message || tr('status.midiError'));
   }
 });
 
@@ -746,7 +783,7 @@ dice.addEventListener('pointerdown', (event) => {
   pressTimer = setTimeout(() => {
     longPressed = true;
     if (navigator.vibrate) navigator.vibrate([18, 35, 18]);
-    showSourceSheet('Réglez la source, les impacts, la voix/lead, la densité ou la résolution.');
+    showSourceSheet(tr('status.settingsHint'));
   }, 650);
 });
 
@@ -758,7 +795,7 @@ dice.addEventListener('pointerup', () => {
 dice.addEventListener('pointercancel', () => clearTimeout(pressTimer));
 dice.addEventListener('contextmenu', (event) => {
   event.preventDefault();
-  showSourceSheet('Réglez la source, les impacts, la voix/lead, la densité ou la résolution.');
+  showSourceSheet(tr('status.settingsHint'));
 });
 
 canvas.addEventListener('pointerdown', () => {
@@ -766,7 +803,7 @@ canvas.addEventListener('pointerdown', () => {
   clearTimeout(canvasPressTimer);
   canvasPressTimer = setTimeout(() => {
     if (navigator.vibrate) navigator.vibrate([18, 35, 18]);
-    showSourceSheet('Appui long sur l’écran : accès aux réglages, même lorsque le dé est masqué.');
+    showSourceSheet(tr('status.longPressHint'));
   }, 750);
 });
 canvas.addEventListener('pointerup', () => clearTimeout(canvasPressTimer));
@@ -777,7 +814,7 @@ window.addEventListener('keydown', (event) => {
     event.preventDefault();
     randomize();
   } else if (event.key.toLowerCase() === 's') {
-    showSourceSheet('Réglez la source, les impacts, la voix/lead, la densité ou la résolution.');
+    showSourceSheet(tr('status.settingsHint'));
   } else if (event.key.toLowerCase() === 'f') {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
     else document.exitFullscreen?.();
@@ -809,7 +846,7 @@ window.addEventListener('pagehide', stopCamera);
 
 systemButton.hidden = !audio.canCaptureSystem();
 if (!audio.isAndroid) {
-  systemButton.querySelector('small').textContent = 'ONGLET / ÉCRAN PARTAGÉ';
+  systemButton.querySelector('small').textContent = tr('source.systemDesktopHint');
 }
 
 try {
@@ -829,7 +866,7 @@ try {
 } catch (error) {
   sourceSheet.hidden = true;
   dice.hidden = true;
-  showError(error?.message || 'Le moteur graphique ne peut pas démarrer.');
+  showError(error?.message || tr('status.engineError'));
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) {

@@ -85,6 +85,12 @@ const SAFE_FEEDBACK_FX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15];
 const SAFE_POST_FX = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 22, 23, 24];
 const TEAR_POST_FX = [8, 13, 20, 21];
 
+export function densityControlToScale(value) {
+  const safe = Math.max(0.15, Math.min(1.65, Number(value) || 0.75));
+  if (safe <= 0.75) return 0.08 + ((safe - 0.15) / 0.6) * 0.67;
+  return 0.75 + ((safe - 0.75) / 0.9) * 1.05;
+}
+
 const VERTEX_SHADER = `#version 300 es
 precision highp float;
 out vec2 vUv;
@@ -103,6 +109,7 @@ uniform vec2 uResolution;
 uniform float uTime;
 uniform float uSeed;
 uniform float uDensity;
+uniform float uDensityAmount;
 uniform float uDrive;
 uniform float uTransient;
 uniform float uLead;
@@ -1171,6 +1178,8 @@ void main() {
   sceneUv.x /= aspect;
   sceneUv = sceneUv * 0.5 + 0.5;
   float value = scene(p, sceneUv);
+  float proceduralValue = value;
+  float densityPresence = smoothstep(0.12, 0.9, uDensityAmount);
   float loadedSymbol = 0.0;
 
   if (uOverlay == 1) value += band(sceneUv.y * (70.0 + uDensity * 45.0), 0.018) * 0.16;
@@ -1184,6 +1193,9 @@ void main() {
   else if (uOverlay == 9) value += cameraSignal(vUv) * uCameraMix * 0.58;
   else if (uOverlay == 10) value += step(0.74, hash21(floor(sceneUv * vec2(24.0, 16.0)) + floor(uTime * (1.0 + uTransient * 8.0)))) * uTransient * 0.5;
   else if (uOverlay == 11) value += band((p.x + p.y) * 21.0 + uTime, 0.018) * uLead * 0.32;
+
+  value = proceduralValue + (value - proceduralValue) * densityPresence;
+  value = max(0.0, value - (1.0 - densityPresence) * 0.16);
 
   if (uSymbolActive == 1) {
     loadedSymbol = customSymbolLayer(p, sceneUv);
@@ -1805,7 +1817,8 @@ export class GlitchEngine {
     this.previousTransient = 0;
     this.silentRendered = false;
     this.previousModel = -1;
-    this.densityScale = 0.75;
+    this.densityControl = 0.75;
+    this.densityScale = densityControlToScale(this.densityControl);
     this.qualityScale = 1;
     this.colorsEnabled = false;
     this.easterEgg = false;
@@ -2035,7 +2048,8 @@ export class GlitchEngine {
   setOptions({ density, quality, colors } = {}) {
     if (density !== undefined || quality !== undefined || colors !== undefined) this.silentRendered = false;
     if (density !== undefined) {
-      this.densityScale = Math.max(0.5, Math.min(1.15, Number(density) || 0.75));
+      this.densityControl = Math.max(0.15, Math.min(1.65, Number(density) || 0.75));
+      this.densityScale = densityControlToScale(this.densityControl);
       if (this.config) this.config.density = this.config.densityBase * this.densityScale;
     }
     if (quality !== undefined) {
@@ -2294,6 +2308,7 @@ export class GlitchEngine {
     gl.uniform1f(this.uniform(p, 'uTime'), this.visualTime);
     gl.uniform1f(this.uniform(p, 'uSeed'), this.config.seed);
     gl.uniform1f(this.uniform(p, 'uDensity'), this.config.density);
+    gl.uniform1f(this.uniform(p, 'uDensityAmount'), this.densityControl);
     gl.uniform1f(this.uniform(p, 'uDrive'), drive);
     gl.uniform1f(this.uniform(p, 'uTransient'), transient);
     gl.uniform1f(this.uniform(p, 'uLead'), lead);

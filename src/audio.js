@@ -14,6 +14,16 @@ function smoothstep(edge0, edge1, value) {
   return x * x * (3 - 2 * x);
 }
 
+export function controlResponseGain(value, minimum, neutral, maximum, minimumGain, maximumGain) {
+  const safe = clamp(Number(value) || neutral, minimum, maximum);
+  if (safe <= neutral) {
+    const mix = (safe - minimum) / Math.max(0.00001, neutral - minimum);
+    return minimumGain + (1 - minimumGain) * mix;
+  }
+  const mix = (safe - neutral) / Math.max(0.00001, maximum - neutral);
+  return 1 + (maximumGain - 1) * mix;
+}
+
 export function frequencyToPitchControl(frequency, minimum = 50, maximum = 10000) {
   const safeFrequency = clamp(Number(frequency) || minimum, minimum, maximum);
   return clamp(Math.log(safeFrequency / minimum) / Math.log(maximum / minimum));
@@ -110,6 +120,18 @@ export class AudioEngine {
   setResponse({ transient, lead } = {}) {
     if (transient !== undefined) this.transientBoost = clamp(Number(transient) || 1.9, 0.5, 3);
     if (lead !== undefined) this.leadBoost = clamp(Number(lead) || 1.5, 0.5, 2.5);
+  }
+
+  sensitivityGain() {
+    return controlResponseGain(this.sensitivity, 0.5, 2.2, 3, 0.08, 1.8);
+  }
+
+  transientGain() {
+    return controlResponseGain(this.transientBoost, 0.5, 1.9, 3, 0.035, 2.35);
+  }
+
+  leadGain() {
+    return controlResponseGain(this.leadBoost, 0.5, 1.5, 2.5, 0.06, 2.1);
   }
 
   canCaptureSystem() {
@@ -438,7 +460,7 @@ export class AudioEngine {
   }
 
   shapeEnergy(value, multiplier = 1) {
-    return clamp(Math.pow(Math.max(0, value - 0.002) * this.sensitivity * multiplier, 0.74));
+    return clamp(Math.pow(Math.max(0, value - 0.002) * 2.2 * multiplier, 0.74) * this.sensitivityGain());
   }
 
   analyseMicrophone(rms, detectChange = true) {
@@ -491,8 +513,11 @@ export class AudioEngine {
 
     // Upward compression stabilises the body of a held note. The raw deltas and
     // spectral flux below stay uncompressed, preserving sharp attacks.
-    const linearIntensity = clamp(Math.max(0, rms - gateFloor) * this.sensitivity * 18.0);
-    const compressedIntensity = clamp(Math.pow(linearIntensity, 0.48) * 1.1);
+    const sensitivityGain = this.sensitivityGain();
+    const impactGain = this.transientGain();
+    const voiceGain = this.leadGain();
+    const linearIntensity = clamp(Math.max(0, rms - gateFloor) * 2.2 * 18.0);
+    const compressedIntensity = clamp(Math.pow(linearIntensity, 0.48) * 1.1 * sensitivityGain);
     if (detectChange) {
       const sustainTarget = compressedIntensity * gate;
       const sustainRelease = this.micGateHoldFrames > 0
@@ -518,24 +543,29 @@ export class AudioEngine {
       this.previousMicRms = rms;
     }
     const spasm = clamp(Math.max(intensityJump * 28.0, pitchJump * 4.2, flux * 1.9) * gate);
-    const transient = clamp(Math.pow(spasm * this.sensitivity * this.transientBoost, 0.62));
-    const lead = clamp(Math.max(intensity * 0.86, this.shapeEnergy(rawLead, 1.7) * gate) * this.leadBoost);
-    const extreme = clamp(Math.max(transient, pitchJump * 4.8, intensityJump * 32.0) * gate);
+    const transient = clamp(Math.pow(spasm * 2.2 * 1.9, 0.62) * impactGain * Math.sqrt(sensitivityGain));
+    const lead = clamp(Math.max(intensity * 0.86, this.shapeEnergy(rawLead, 1.7) * gate)
+      * 1.5 * voiceGain * Math.sqrt(sensitivityGain));
+    const extremeGain = Math.sqrt(sensitivityGain * impactGain);
+    const extreme = clamp(Math.max(transient, pitchJump * 4.8, intensityJump * 32.0) * gate * extremeGain);
     const energy = clamp(Math.max(intensity, bass * 0.55, mid * 0.62));
     return [bass, mid, high, energy, transient, lead, pitch, extreme];
   }
 
-  relativeMusicFeature(index, value, updateStats) {
-    if (!this.musicReady) return 0.38;
+  expandedMusicFeature(index, value, updateStats) {
+    if (!this.musicReady) return value * 0.28;
     const mean = this.musicMean[index];
     const deviation = Math.max(0.008, this.musicDeviation[index]);
-    const relative = clamp(0.38 + (value - mean) / (deviation * 3.4 + 0.018));
+    // Music/file/system stays uncompressed. The raw signal is preserved and a
+    // positive-deviation expander reveals peaks above a dense mastered bed.
+    const positiveDeviation = Math.max(0, value - mean);
+    const expanded = clamp(value * 0.28 + positiveDeviation / (deviation * 2.6 + 0.018) * 0.72);
     if (updateStats) {
       const meanRate = value > mean ? 0.012 : 0.024;
       this.musicMean[index] += (value - mean) * meanRate;
       this.musicDeviation[index] += (Math.abs(value - mean) - deviation) * 0.038;
     }
-    return relative;
+    return expanded;
   }
 
   analyseMusic(rms, detectChange = true) {
@@ -561,7 +591,7 @@ export class AudioEngine {
       this.musicReady = true;
     }
 
-    const relative = values.map((value, index) => this.relativeMusicFeature(index, value, detectChange));
+    const expanded = values.map((value, index) => this.expandedMusicFeature(index, value, detectChange));
     let stepPeak = 0;
     if (detectChange) {
       for (let i = 0; i < 4; i += 1) {
@@ -572,19 +602,24 @@ export class AudioEngine {
       this.previousBands[4] = rms;
     }
 
-    const bass = clamp(relative[0] * 0.82);
-    const mid = clamp(relative[1] * 0.86);
-    const high = clamp(relative[2] * 0.9);
-    const level = relative[4];
-    const transientCore = Math.max(relative[5], clamp(stepPeak));
+    const sensitivityGain = this.sensitivityGain();
+    const impactGain = this.transientGain();
+    const voiceGain = this.leadGain();
+    const bass = clamp(expanded[0] * 0.82 * sensitivityGain);
+    const mid = clamp(expanded[1] * 0.86 * sensitivityGain);
+    const high = clamp(expanded[2] * 0.9 * sensitivityGain);
+    const level = clamp(expanded[4] * sensitivityGain);
+    const transientCore = Math.max(expanded[5], clamp(stepPeak));
     const transient = detectChange
-      ? clamp(Math.pow(smoothstep(0.57, 0.96, transientCore) * this.transientBoost, 0.68))
+      ? clamp(Math.pow(smoothstep(0.5, 0.96, transientCore), 0.68)
+        * impactGain * Math.sqrt(sensitivityGain))
       : 0;
-    const spectralExtreme = smoothstep(0.7, 0.98, Math.max(relative[0], relative[1], relative[2], relative[3]));
-    const extreme = clamp(Math.max(transient, spectralExtreme * 0.82));
-    const lead = clamp((0.16 + relative[3] * 0.66 + Math.max(0, relative[3] - relative[0]) * 0.28)
-      * this.leadBoost * 0.72);
-    const energy = clamp(0.08 + level * 0.38 + Math.max(bass, mid) * 0.16 + extreme * 0.16);
+    const spectralExtreme = smoothstep(0.48, 0.98, Math.max(expanded[0], expanded[1], expanded[2], expanded[3]));
+    const extreme = clamp(Math.max(transient,
+      spectralExtreme * 0.82 * Math.sqrt(sensitivityGain * impactGain)));
+    const leadCore = expanded[3] * 0.72 + Math.max(0, expanded[3] - expanded[0]) * 0.32;
+    const lead = clamp(leadCore * voiceGain * Math.sqrt(sensitivityGain));
+    const energy = clamp(level * 0.54 + Math.max(bass, mid) * 0.28 + extreme * 0.18);
     const pitch = this.spectralCentroid(1, 128);
     return [bass, mid, high, energy, transient, lead, pitch, extreme];
   }

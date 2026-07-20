@@ -14,11 +14,11 @@
   </head>
   <body>
     <main id="app">
-      <canvas id="visual" aria-label="Visuel glitch audio-réactif"></canvas>
+      <canvas id="visual" aria-label="Visuel glitch audio-réactif" data-i18n-aria="aria.visual"></canvas>
 
       <div id="scene-label" class="scene-label" aria-live="polite"></div>
 
-      <button id="dice" class="dice" type="button" aria-label="Générer un nouveau visuel">
+      <button id="dice" class="dice" type="button" aria-label="Générer un nouveau visuel" data-i18n-aria="aria.randomize">
         <span class="die-face" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i>
         </span>
@@ -28,87 +28,99 @@
         <div class="source-content">
           <div class="sheet-heading">
             <p class="eyebrow">GL1TCH3R / CONTROL</p>
-            <button id="close-source" class="close-source" type="button" aria-label="Fermer les réglages">FERMER</button>
+            <button id="close-source" class="close-source" type="button" aria-label="Fermer les réglages" data-i18n="menu.close" data-i18n-aria="aria.closeSettings">FERMER</button>
           </div>
-          <div class="sheet-tabs" role="tablist" aria-label="Sections du menu">
-            <button id="settings-tab" type="button" role="tab" aria-selected="true">RÉGLAGES</button>
-            <button id="archive-tab" type="button" role="tab" aria-selected="false">LOAD / SAVE</button>
+          <div class="sheet-tabs" role="tablist" aria-label="Sections du menu" data-i18n-aria="aria.menuSections">
+            <button id="settings-tab" type="button" role="tab" aria-selected="true" data-i18n="menu.settings">RÉGLAGES</button>
+            <button id="archive-tab" type="button" role="tab" aria-selected="false" data-i18n="menu.library">LOAD / SAVE</button>
           </div>
-          <h1 id="source-title">Input → signal.</h1>
+          <h1 id="source-title" data-i18n="settings.title">Input → signal.</h1>
           <div class="source-actions">
             <button id="mic-source" type="button">
-              <span>MICROPHONE</span>
-              <small>SON AMBIANT / LIVE</small>
+              <span data-i18n="source.microphone">MICROPHONE</span>
+              <small data-i18n="source.microphoneHint">SON AMBIANT / LIVE</small>
             </button>
             <button id="system-source" type="button">
-              <span>SON SYSTÈME</span>
-              <small>SPOTIFY / YOUTUBE</small>
+              <span data-i18n="source.system">SON SYSTÈME</span>
+              <small data-i18n="source.systemHint">SPOTIFY / YOUTUBE</small>
             </button>
             <button id="file-source" type="button">
-              <span>FICHIER / PLAYLIST</span>
-              <small>AUDIO · M3U8 + SEGMENTS</small>
+              <span data-i18n="source.file">FICHIER / PLAYLIST</span>
+              <small data-i18n="source.fileHint">AUDIO · M3U8 + SEGMENTS</small>
             </button>
             <button id="camera-source" type="button">
-              <span>CAMÉRA</span>
-              <small>IMAGE LIVE / SON CONSERVÉ</small>
+              <span data-i18n="source.camera">CAMÉRA</span>
+              <small data-i18n="source.cameraHint">IMAGE LIVE / SON CONSERVÉ</small>
             </button>
           </div>
 
           <div class="symbol-input-row">
             <button id="symbol-source" type="button">
-              <span>IMAGES / SYMBOLES</span>
-              <small>1 À 8 MOTIFS · NIVEAUX DE GRIS</small>
+              <span data-i18n="symbol.title">IMAGES / SYMBOLES</span>
+              <small data-i18n="symbol.hint">1 À 8 MOTIFS · NIVEAUX DE GRIS</small>
             </button>
             <p id="symbol-status">MOTIF PROCÉDURAL / DÉFAUT</p>
-            <button id="reset-symbol" class="text-button" type="button" hidden>RETIRER LES IMAGES</button>
+            <button id="reset-symbol" class="text-button" type="button" data-i18n="symbol.remove" hidden>RETIRER LES IMAGES</button>
           </div>
 
           <div class="settings-grid">
             <label class="setting-control" for="sensitivity">
-              <span>SENSIBILITÉ <output id="sensitivity-value" for="sensitivity">2.2×</output></span>
+              <span><span data-i18n="settings.sensitivity">SENSIBILITÉ</span> <output id="sensitivity-value" for="sensitivity">2.2×</output></span>
               <input id="sensitivity" type="range" min="0.5" max="3" step="0.1" value="2.2" />
             </label>
             <label class="setting-control" for="mic-gate">
-              <span>GATE MICRO <output id="mic-gate-value" for="mic-gate">−50 dB</output></span>
+              <span><span data-i18n="settings.micGate">GATE MICRO</span> <output id="mic-gate-value" for="mic-gate">−50 dB</output></span>
               <input id="mic-gate" type="range" min="-72" max="-24" step="1" value="-50" />
             </label>
             <label class="setting-control" for="transient">
-              <span>IMPACTS <output id="transient-value" for="transient">1.9×</output></span>
+              <span><span data-i18n="settings.impacts">IMPACTS</span> <output id="transient-value" for="transient">1.9×</output></span>
               <input id="transient" type="range" min="0.5" max="3" step="0.1" value="1.9" />
             </label>
             <label class="setting-control" for="lead">
-              <span>VOIX / LEAD <output id="lead-value" for="lead">1.5×</output></span>
+              <span><span data-i18n="settings.lead">VOIX / LEAD</span> <output id="lead-value" for="lead">1.5×</output></span>
               <input id="lead" type="range" min="0.5" max="2.5" step="0.1" value="1.5" />
             </label>
             <label class="setting-control" for="density">
-              <span>DENSITÉ <output id="density-value" for="density">0.75×</output></span>
-              <input id="density" type="range" min="0.5" max="1.15" step="0.05" value="0.75" />
+              <span><span data-i18n="settings.density">DENSITÉ</span> <output id="density-value" for="density">0.75×</output></span>
+              <input id="density" type="range" min="0.15" max="1.65" step="0.05" value="0.75" />
             </label>
             <label class="setting-control" for="resolution">
-              <span>RÉSOLUTION</span>
+              <span data-i18n="settings.resolution">RÉSOLUTION</span>
               <select id="resolution">
-                <option value="max">MAXIMALE</option>
-                <option value="balanced">ÉQUILIBRÉE</option>
+                <option value="max" data-i18n="settings.maximum">MAXIMALE</option>
+                <option value="balanced" data-i18n="settings.balanced">ÉQUILIBRÉE</option>
+              </select>
+            </label>
+            <label class="setting-control" for="language">
+              <span data-i18n="settings.language">LANGUE</span>
+              <select id="language">
+                <option value="fr">FRANÇAIS</option>
+                <option value="en">ENGLISH</option>
+                <option value="de">DEUTSCH</option>
+                <option value="es">ESPAÑOL</option>
+                <option value="zh">中文</option>
+                <option value="ja">日本語</option>
+                <option value="ar">العربية</option>
               </select>
             </label>
             <div class="setting-control">
-              <span>PALETTE</span>
+              <span data-i18n="settings.palette">PALETTE</span>
               <button id="colors-toggle" class="toggle-button" type="button" role="switch" aria-checked="false">
-                <span>COLORS</span>
+                <span data-i18n="settings.colors">COLORS</span>
                 <output id="colors-value">OFF</output>
               </button>
             </div>
             <div class="setting-control">
-              <span>INTERFACE</span>
+              <span data-i18n="settings.interface">INTERFACE</span>
               <button id="dice-toggle" class="toggle-button" type="button" role="switch" aria-checked="true">
-                <span>DÉ À L’ÉCRAN</span>
+                <span data-i18n="settings.showDice">DÉ À L’ÉCRAN</span>
                 <output id="dice-value">SHOW</output>
               </button>
             </div>
             <div class="setting-control">
-              <span>SORTIE VIDÉO</span>
+              <span data-i18n="settings.videoOutput">SORTIE VIDÉO</span>
               <button id="display-output" class="toggle-button" type="button">
-                <span>ÉCRAN / PROJECTEUR</span>
+                <span data-i18n="settings.display">ÉCRAN / PROJECTEUR</span>
                 <output id="display-output-value">WI-FI DISPLAY</output>
               </button>
             </div>
@@ -116,15 +128,15 @@
 
           <section class="midi-map" aria-labelledby="midi-title">
             <div class="midi-heading">
-              <span id="midi-title">MIDI MAP / DÉ</span>
-              <p id="midi-status">AUCUNE NOTE ASSIGNÉE</p>
+              <span id="midi-title" data-i18n="midi.title">MIDI MAP / DÉ</span>
+              <p id="midi-status" data-i18n="midi.none">AUCUNE NOTE ASSIGNÉE</p>
             </div>
             <div class="midi-controls">
-              <button id="midi-learn" type="button">MIDI LEARN</button>
+              <button id="midi-learn" type="button" data-i18n="midi.learn">MIDI LEARN</button>
               <label for="midi-channel">
-                <span>CANAL</span>
+                <span data-i18n="midi.channel">CANAL</span>
                 <select id="midi-channel">
-                  <option value="any">OMNI</option>
+                  <option value="any" data-i18n="midi.omni">OMNI</option>
                   <option value="1">01</option><option value="2">02</option>
                   <option value="3">03</option><option value="4">04</option>
                   <option value="5">05</option><option value="6">06</option>
@@ -136,19 +148,19 @@
                 </select>
               </label>
               <div class="midi-note">
-                <span>NOTE</span>
+                <span data-i18n="midi.note">NOTE</span>
                 <output id="midi-note">—</output>
               </div>
-              <button id="midi-clear" class="text-button" type="button" hidden>EFFACER</button>
+              <button id="midi-clear" class="text-button" type="button" data-i18n="midi.clear" hidden>EFFACER</button>
             </div>
           </section>
 
           <div class="sheet-footer">
             <div class="footer-actions">
-              <button id="demo-source" class="text-button" type="button">AUCUNE SOURCE / IMAGE FIXE</button>
-              <button id="credit-button" class="text-button credit-button" type="button">CRÉDIT / SEVENTH MOON</button>
+              <button id="demo-source" class="text-button" type="button" data-i18n="source.none">AUCUNE SOURCE / IMAGE FIXE</button>
+              <button id="credit-button" class="text-button credit-button" type="button" data-i18n="source.credit">CRÉDIT / SEVENTH MOON</button>
             </div>
-            <p id="source-note" class="source-note">Le profil de réaction s’adapte automatiquement au micro ou à la musique.</p>
+            <p id="source-note" class="source-note" data-i18n="source.profileHint">Le profil de réaction s’adapte automatiquement au micro ou à la musique.</p>
           </div>
           <input id="audio-file" type="file" accept="audio/*,video/mp2t,application/vnd.apple.mpegurl,application/x-mpegurl,.m3u8,.m3u,.ts,.m4s,.aac,.mp4" multiple hidden />
           <input id="symbol-file" type="file" accept="image/*" multiple hidden />
@@ -159,28 +171,28 @@
         <div class="source-content preset-content">
           <div class="sheet-heading">
             <p class="eyebrow">GL1TCH3R / CONTROL</p>
-            <button id="close-presets" class="close-source" type="button" aria-label="Fermer la bibliothèque">FERMER</button>
+            <button id="close-presets" class="close-source" type="button" aria-label="Fermer la bibliothèque" data-i18n="menu.close" data-i18n-aria="aria.closeLibrary">FERMER</button>
           </div>
-          <div class="sheet-tabs" role="tablist" aria-label="Sections du menu">
-            <button id="settings-tab-alt" type="button" role="tab" aria-selected="false">RÉGLAGES</button>
-            <button id="archive-tab-alt" type="button" role="tab" aria-selected="true">LOAD / SAVE</button>
+          <div class="sheet-tabs" role="tablist" aria-label="Sections du menu" data-i18n-aria="aria.menuSections">
+            <button id="settings-tab-alt" type="button" role="tab" aria-selected="false" data-i18n="menu.settings">RÉGLAGES</button>
+            <button id="archive-tab-alt" type="button" role="tab" aria-selected="true" data-i18n="menu.library">LOAD / SAVE</button>
           </div>
-          <h1 id="preset-title">Load / save / share.</h1>
+          <h1 id="preset-title" data-i18n="library.title">Load / save / share.</h1>
           <div class="current-seed">
-            <span>SEED ACTUEL</span>
+            <span data-i18n="library.currentSeed">SEED ACTUEL</span>
             <output id="current-seed">—</output>
           </div>
           <div class="preset-actions">
-            <button id="save-preset" type="button"><span>SAVE</span><small>MÉMORISER CET ÉTAT</small></button>
-            <button id="share-preset" type="button"><span>SHARE</span><small>FICHIER REPRODUCTIBLE</small></button>
-            <button id="import-preset" type="button"><span>IMPORT</span><small>OUVRIR UN .GL1TCH3R</small></button>
+            <button id="save-preset" type="button"><span data-i18n="library.save">SAVE</span><small data-i18n="library.saveHint">MÉMORISER CET ÉTAT</small></button>
+            <button id="share-preset" type="button"><span data-i18n="library.share">SHARE</span><small data-i18n="library.shareHint">FICHIER REPRODUCTIBLE</small></button>
+            <button id="import-preset" type="button"><span data-i18n="library.import">IMPORT</span><small data-i18n="library.importHint">OUVRIR UN .GL1TCH3R</small></button>
           </div>
           <div class="preset-list-heading">
-            <span>LOAD</span>
+            <span data-i18n="library.load">LOAD</span>
             <output id="preset-count">0 SEED</output>
           </div>
           <div id="preset-list" class="preset-list"></div>
-          <p id="preset-note" class="source-note preset-note">LOAD REPRODUIT LE SEED, SES RÉGLAGES ET SA MATIÈRE VISUELLE</p>
+          <p id="preset-note" class="source-note preset-note" data-i18n="library.reproduce">LOAD REPRODUIT LE SEED, SES RÉGLAGES ET SA MATIÈRE VISUELLE</p>
           <input id="preset-file" type="file" accept=".gl1tch3r,application/json" hidden />
         </div>
       </section>
