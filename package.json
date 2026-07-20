@@ -1,0 +1,24 @@
+{
+  "name": "gl1tch3r",
+  "private": true,
+  "version": "0.13.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "test": "node tests/audio-response.mjs && node tests/midi-map.mjs && node tests/interface-settings.mjs && node tests/hls-files.mjs && node tests/generative-seeds.mjs && node tests/symbol-plan.mjs && node tests/preset-library.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "android:add": "cap add android",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.4",
+    "@capacitor/core": "^7.4.4",
+    "hls.js": "^1.6.16"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.4",
+    "vite": "^7.2.4"
+  }
+}

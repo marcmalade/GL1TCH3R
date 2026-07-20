@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GL1TCH3R</string>
+    <string name="title_activity_main">GL1TCH3R</string>
+    <string name="package_name">art.gl1tch3r.app</string>
+    <string name="custom_url_scheme">art.gl1tch3r.app</string>
+</resources>

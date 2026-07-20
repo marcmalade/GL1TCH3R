@@ -1,0 +1,9 @@
+{
+  "appId": "art.gl1tch3r.app",
+  "appName": "GL1TCH3R",
+  "webDir": "dist",
+  "backgroundColor": "#000000",
+  "server": {
+    "androidScheme": "https"
+  }
+}

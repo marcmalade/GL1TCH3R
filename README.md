@@ -1,0 +1,71 @@
+# GL1TCH3R
+
+Générateur minimal de visuels glitch audio-réactifs, pensé pour la projection plein écran en paysage ou en portrait. Le même cœur WebGL 2 tourne comme PWA sur PC et dans une coque Capacitor sur Android.
+
+## Ce que contient la V13
+
+- Le menu principal possède deux onglets explicites : `RÉGLAGES` pour les entrées et la réponse, `LOAD / SAVE` pour sauvegarder, charger, partager ou importer les seeds.
+- Le toggle `DÉ À L’ÉCRAN` choisit entre un dé tactile toujours visible et une scène totalement propre pour le MIDI. Lorsque le dé est masqué, un appui long sur le fond rouvre les réglages.
+- Le dé est centré en bas. Une pression change toujours exactement un visuel : les raccourcis cachés 5× et 7× ont été supprimés.
+- Le bouton `CRÉDIT / SEVENTH MOON` lance directement l’easter egg, sans timing secret à mémoriser.
+- Les fichiers `.m3u8` sont lisibles comme playlists HLS. Pour une playlist locale, sélectionner en une fois le manifeste et tous ses segments (`.ts`, `.m4s`, `.aac`, etc.) ; leurs chemins sont réécrits localement sans upload.
+- Une note capturée par MIDI Learn déclenche immédiatement un nouveau seed ; un pad MIDI ne peut ouvrir aucun menu. Le bouton MIDI Learn devient aussi un bouton d’annulation pendant l’écoute.
+
+- 66 familles procédurales internes sans catalogue visible : lignes, points, moiré, champs magnétiques, spirales, polygones, glyphes, tunnels, topographie, oscilloscopes XY, Voronoï, pointclouds, caméra traitée et seize nouvelles géométries mathématiques.
+- Géométrie sacrée et technologie-organique : superformule de Gielis, phyllotaxie de Vogel, rapports φ/π et métalliques, tables modulaires, membranes de Chladni/Bessel, gyroides, attracteurs de Clifford et De Jong, Möbius, vesica, Metatron, nœuds de tore, fibres de Hopf, Thue–Morse et cercles de Ford/Farey.
+- Générateur combinatoire déterministe en trois passes GPU : 20 espaces de coordonnées, 24 champs de déformation, 12 overlays, 16 feedbacks, 25 post-effets et huit modulateurs de mouvement. Les choix pondérés cachent les trames communes et ouvrent un espace de millions de combinaisons sans empiler des passes coûteuses.
+- Chaque tirage reçoit un ID `G8-…` de 64 bits. Le même fichier seed reproduit la configuration graphique, les réglages de réaction et une miniature WebP de la matière visuelle active (symbole ou image caméra); l’onglet `LOAD / SAVE` charge, sauvegarde, importe ou partage un `.gl1tch3r`.
+- Deux analyses distinctes : microphone avec gate adaptatif très léger, intensité et hauteur de voix; musique avec normalisation dynamique relative, crêtes et valeurs extrêmes.
+- Analyse rapide sur 512 échantillons des basses, médiums, aigus, niveau, transients batterie, présence voix/lead, hauteur spectrale et extrêmes.
+- Sur Android, le microphone passe désormais par une capture native non traitée à petites lectures de 128 échantillons et trames d’analyse toutes les ~14 ms, au lieu du tampon WebRTC/WebView. Le gate adaptatif reste actif, avec une attaque visuelle micro plus directe.
+- Capture Android à faible latence par blocs de 256 échantillons, avec FFT glissante et mises à jour visuelles jusqu’à ~47 Hz.
+- Feedback GPU, miroir, kaléidoscope, tiling, plis, lentilles, polarisation, datamosh, blur, tearing, échos et scanlines. Les déchirures horizontales globales ne s’empilent plus : elles ne sont attribuées qu’à ~9 % des combinaisons, sur un seul étage, et apparaissent brièvement sur un impact fort.
+- Switch `COLORS` : gris continus ou sept familles VHS/RGB, analogiques, nacrées, vaporwave, spectrales et radiantes, modulées par hue-shift lent, nerveux, continu ou discret. Une couleur fixe reste une exception intentionnelle.
+- Huit formes universelles de mouvement combinables avec chaque preset : sinus, triangle, carré, sample & hold, random lissé, paliers binaires, jitter et impulsion. Toutes les formes dérivent, respirent ou zooment légèrement, sauf les rares presets volontairement monolithiques.
+- Orientation portrait ou paysage automatique.
+- Le son pilote le mouvement, la lumière, les distorsions et les impacts. Les transients déclenchent directement zooms, flashes, sauts temporels et tearing; la voix/lead pilote les balayages et ondulations. Sans signal, la composition reste fixe et très sombre.
+- Sources audio : microphone, fichier, partage d’un onglet/écran sur PC et capture du son système Android.
+- Caméra arrière en entrée visuelle 640 × 480 à 24–30 i/s : contours, trames, datamosh, oscilloscope et faux pointcloud, combinables avec la source audio active. L’upload vidéo est plafonné à 24 i/s pour préserver la tablette.
+- Import de 1 à 8 images ou symboles, convertis localement en niveaux de gris continus sans recadrage destructif. Tant que la banque est chargée, chaque seed la traite comme une matière majeure : image centrale, mosaïque miroir, kaléidoscope, contour déformé, fondu séquentiel ou superposition de deux images. Le motif par défaut est une interférence procédurale neutre, jamais le logo.
+- Sortie projection : le bouton `ÉCRAN / PROJECTEUR` ouvre la diffusion Android et signale les écrans de présentation détectés. La Lenovo Tab M9 prend en charge Wi-Fi Display mais son USB-C 2.0 ne fournit pas de sortie vidéo; sur PC, le plein écran fonctionne avec un câble, le mirroring ou un bureau étendu. L’écran reste allumé pendant la performance.
+- MIDI Learn du dé avec mémorisation du canal et de la note, via Web MIDI sur PC et MIDI natif sur Android.
+- Réglages persistants de sensibilité globale, impacts, voix/lead, densité, résolution, couleurs et MIDI map.
+- Le dé génère une nouvelle combinaison et reste affiché en mode tactile; son toggle permet de l’effacer entièrement pour une performance MIDI. L’ID éphémère disparaît après 5 secondes. Aucun titre de preset n’est exposé.
+- Easter egg génératif : chaque pression sur `SEVENTH MOON` crée un nouveau seed et redistribue selon une trame heptagonale le logo-sigil irradiant, le 7, la lune, le Cancer, le nombre 39, le pentacle et la signature « made with love by Arthur Lombard · 07/2026 ».
+- En mode microphone, une hauteur dominante logarithmique de 50 Hz à 10 kHz pilote explicitement, selon le seed, la forme et le zoom, la distorsion du feedback ou la couleur/iridescence. La dynamique conserve séparément son rôle de vélocité et d’impact.
+- Le sigil définitif est construit sur une Lissajous 2:3 : ses six points remplacent exactement les six auto-intersections extérieures, aux rapports `(±A/2, ±A/√2)` et `(±A√3/2, 0)`. Le cadre, les marges, l’icône Android, le splash, la PWA et l’easter egg dérivent tous de cette même source symétrique, sans coins blanchis ni recadrage déséquilibré.
+- Appui long sur le dé pour rouvrir les réglages.
+- Raccourcis PC : `Espace` randomise, `S` ouvre la source, `F` bascule le plein écran.
+
+## Lancer sur PC
+
+```powershell
+npm install
+npm run dev
+```
+
+Ouvrir ensuite l’adresse affichée par Vite. Pour l’installer comme une petite application autonome sous Windows, utiliser « Installer cette application » depuis Edge ou Chrome. La PWA reste disponible hors ligne après son premier chargement complet.
+
+Build de production :
+
+```powershell
+npm run build
+npm run preview
+```
+
+## Générer l’APK Android
+
+Prérequis : Android Studio, Android SDK et JDK 17.
+
+```powershell
+npm install
+npm run android:add
+npm run android:sync
+npm run android:open
+```
+
+Dans Android Studio : **Build > Generate App Bundles or APKs > Generate APKs**.
+
+Une build debug prête à installer est également fournie dans `release/GL1TCH3R-debug.apk`.
+
+Le mode « son système » Android utilise `AudioPlaybackCapture` dans un service `MediaProjection`. Android demande un consentement à chaque session et affiche une notification tant que la capture est active. Spotify, YouTube et les autres lecteurs ne produiront un signal que si leur politique Android autorise la capture; GL1TCH3R ne tente pas de contourner les flux protégés ou DRM.
