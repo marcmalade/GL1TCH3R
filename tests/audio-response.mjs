@@ -53,6 +53,22 @@ spectrum(adjustableGate, [[1, 20, 72]]);
 const closedGate = adjustableGate.analyseMicrophone(0.018, true);
 assert.ok(closedGate.every((value) => value === 0), 'un gate fort doit rejeter le même environnement');
 
+const heldTone = createEngine('microphone');
+heldTone.setMicrophoneGate(-50);
+spectrum(heldTone, [[2, 12, 62], [12, 38, 48]]);
+for (let i = 0; i < 24; i += 1) heldTone.analyseMicrophone(0.008, true);
+const stableTone = heldTone.analyseMicrophone(0.008, true);
+assert.ok(stableTone[3] > 0.45, `une note tenue doit garder un corps stable: ${stableTone[3]}`);
+for (let i = 0; i < 16; i += 1) {
+  spectrum(heldTone, [[2, 12, 2], [12, 38, 2]]);
+  heldTone.analyseMicrophone(0.0004, true);
+}
+const heldRelease = heldTone.analyseMicrophone(0.0004, true);
+assert.ok(heldRelease[3] > 0.05, `le hold doit éviter une coupure abrupte: ${heldRelease[3]}`);
+for (let i = 0; i < 120; i += 1) heldTone.analyseMicrophone(0.0001, true);
+const releasedTone = heldTone.analyseMicrophone(0.0001, true);
+assert.ok(releasedTone.every((value) => value === 0), 'le release dynamique doit finalement refermer le silence');
+
 for (let i = 0; i < 4; i += 1) {
   spectrum(mic, [[1, 7, 80], [7, 24, 58], [24, 55, 34]]);
   mic.analyseMicrophone(0.018, true);
@@ -82,6 +98,7 @@ console.log('Audio profiles OK', {
   pitchSweep: sweepControls.map((value) => Number(value.toFixed(3))),
   micGate: micSilence[3],
   adjustableGate: [Number(openGate[3].toFixed(3)), closedGate[3]],
+  heldTone: [Number(stableTone[3].toFixed(3)), Number(heldRelease[3].toFixed(3)), releasedTone[3]],
   micPitchJump: Number(highVoice[7].toFixed(3)),
   musicBed: Number(compressedBed[3].toFixed(3)),
   musicPeak: Number(musicPeak[4].toFixed(3))

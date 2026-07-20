@@ -2,7 +2,7 @@
 
 Générateur minimal de visuels glitch audio-réactifs, pensé pour la projection plein écran en paysage ou en portrait. Le même cœur WebGL 2 tourne comme PWA sur PC et dans une coque Capacitor sur Android.
 
-## Ce que contient la V14
+## Ce que contient la V15
 
 - Le menu principal possède deux onglets explicites : `RÉGLAGES` pour les entrées et la réponse, `LOAD / SAVE` pour sauvegarder, charger, partager ou importer les seeds.
 - Le toggle `DÉ À L’ÉCRAN` choisit entre un dé tactile toujours visible et une scène totalement propre pour le MIDI. Lorsque le dé est masqué, un appui long sur le fond rouvre les réglages.
@@ -15,7 +15,8 @@ Générateur minimal de visuels glitch audio-réactifs, pensé pour la projectio
 - Géométrie sacrée et technologie-organique : superformule de Gielis, phyllotaxie de Vogel, rapports φ/π et métalliques, tables modulaires, membranes de Chladni/Bessel, gyroides, attracteurs de Clifford et De Jong, Möbius, vesica, Metatron, nœuds de tore, fibres de Hopf, Thue–Morse et cercles de Ford/Farey.
 - Générateur combinatoire déterministe en trois passes GPU : 20 espaces de coordonnées, 24 champs de déformation, 12 overlays, 16 feedbacks, 25 post-effets et huit modulateurs de mouvement. Les choix pondérés cachent les trames communes et ouvrent un espace de millions de combinaisons sans empiler des passes coûteuses.
 - Chaque tirage reçoit un ID `G8-…` de 64 bits. Le même fichier seed reproduit la configuration graphique, les réglages de réaction et une miniature WebP de la matière visuelle active (symbole ou image caméra); l’onglet `LOAD / SAVE` charge, sauvegarde, importe ou partage un `.gl1tch3r`.
-- Deux analyses distinctes : microphone avec gate adaptatif très léger, intensité et hauteur de voix; musique avec normalisation dynamique relative, crêtes et valeurs extrêmes. Le niveau du gate micro se règle de −72 à −24 dB pour s’adapter instantanément d’un studio silencieux à un lieu bruyant.
+- Deux analyses distinctes : microphone avec gate adaptatif très léger, intensité et hauteur de voix; musique avec normalisation dynamique relative, crêtes et valeurs extrêmes. Le niveau du gate micro se règle de −72 à −24 dB. Son hystérésis, son hold prolongé et son release automatique suivent la stabilité du signal pour préserver les notes tenues sans laisser traîner le silence.
+- Une compression montante douce stabilise le corps des voix et instruments au micro, tandis qu’un chemin parallèle non compressé conserve les attaques, changements de hauteur et transients.
 - Analyse rapide sur 512 échantillons des basses, médiums, aigus, niveau, transients batterie, présence voix/lead, hauteur spectrale et extrêmes.
 - Sur Android, le microphone passe désormais par une capture native non traitée à petites lectures de 128 échantillons et trames d’analyse toutes les ~14 ms, au lieu du tampon WebRTC/WebView. Le gate adaptatif reste actif, avec une attaque visuelle micro plus directe.
 - Capture Android à faible latence par blocs de 256 échantillons, avec FFT glissante et mises à jour visuelles jusqu’à ~47 Hz.

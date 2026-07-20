@@ -41,6 +41,9 @@ export class AudioEngine {
     this.musicReady = false;
     this.micNoiseFloor = 0.0025;
     this.micGate = 0;
+    this.micGateHoldFrames = 0;
+    this.micLevelStability = 0;
+    this.micSustain = 0;
     this.previousMicRms = 0;
     this.previousPitch = 0.5;
     this.analysisSampleRate = 48000;
@@ -143,6 +146,9 @@ export class AudioEngine {
     this.musicReady = false;
     this.micNoiseFloor = 0.0025;
     this.micGate = 0;
+    this.micGateHoldFrames = 0;
+    this.micLevelStability = 0;
+    this.micSustain = 0;
     this.previousMicRms = 0;
     this.previousPitch = 0.5;
     this.nativeLevel = 0;
@@ -438,33 +444,73 @@ export class AudioEngine {
   analyseMicrophone(rms, detectChange = true) {
     const [rawBass, rawMid, rawHigh, rawLead] = this.rawFeatures();
     const manualGateFloor = Math.pow(10, this.microphoneGateDb / 20);
-    const quiet = rms < Math.max(manualGateFloor * 2.1, this.micNoiseFloor * 1.6);
-    const floorRate = quiet ? 0.05 : 0.00035;
-    this.micNoiseFloor += (Math.min(rms, 0.018) - this.micNoiseFloor) * floorRate;
+    const previousRms = this.previousMicRms;
+    if (detectChange) {
+      const quiet = rms < Math.max(manualGateFloor * 2.1, this.micNoiseFloor * 1.6);
+      const floorRate = quiet ? 0.05 : 0.00035;
+      this.micNoiseFloor += (Math.min(rms, 0.018) - this.micNoiseFloor) * floorRate;
+    }
     // The user's dB threshold remains authoritative. Adaptive tracking can add
     // at most ~5 dB, enough to calm a steady room bed without defeating the slider.
     const adaptiveGateFloor = Math.min(this.micNoiseFloor * 1.32, manualGateFloor * 1.8);
     const gateFloor = Math.max(manualGateFloor, adaptiveGateFloor);
     const gateWidth = Math.max(0.0012, gateFloor * 1.8);
     const targetGate = smoothstep(gateFloor, gateFloor + gateWidth, rms);
-    this.micGate += (targetGate - this.micGate) * (targetGate > this.micGate ? 0.96 : 0.22);
+    if (detectChange) {
+      const relativeDelta = Math.abs(rms - previousRms) / Math.max(rms, previousRms, gateFloor);
+      const instantStability = 1 - clamp(relativeDelta * 1.8);
+      this.micLevelStability += (instantStability - this.micLevelStability) * 0.32;
+
+      // Standard gate hysteresis: once a note is open, its close threshold is
+      // lower than its open threshold. Stable held tones therefore do not chatter.
+      const aboveCloseThreshold = this.micGate > 0.08 && rms > gateFloor * 0.72;
+      if (targetGate > 0.12 || aboveCloseThreshold) {
+        const strength = smoothstep(gateFloor, gateFloor + gateWidth * 1.6, rms);
+        this.micGateHoldFrames = Math.round(14 + this.micLevelStability * 26 + strength * 10);
+      } else if (this.micGateHoldFrames > 0) {
+        this.micGateHoldFrames -= 1;
+      }
+
+      const heldGate = this.micGateHoldFrames > 0
+        ? Math.max(targetGate, 0.72 + this.micLevelStability * 0.2)
+        : targetGate;
+      const silenceDepth = clamp((gateFloor - rms) / Math.max(gateFloor, 0.00001));
+      const dynamicRelease = 0.025 + silenceDepth * 0.12 + (1 - this.micLevelStability) * 0.035;
+      const gateSpeed = heldGate > this.micGate ? 0.96 : dynamicRelease;
+      this.micGate += (heldGate - this.micGate) * gateSpeed;
+    }
     const gate = this.micGate < 0.018 ? 0 : 0.32 + this.micGate * 0.68;
     if (gate === 0) {
-      this.previousMicRms = rms;
-      this.previousFrequencyData.set(this.frequencyData);
+      this.micSustain = 0;
+      if (detectChange) {
+        this.previousMicRms = rms;
+        this.previousFrequencyData.set(this.frequencyData);
+      }
       return [0, 0, 0, 0, 0, 0, 0, 0];
     }
 
-    const intensity = clamp(Math.pow(Math.max(0, rms - gateFloor) * this.sensitivity * 18.0, 0.56));
-    const bass = Math.max(this.shapeEnergy(rawBass, 1.0), intensity * 0.42) * gate;
-    const mid = Math.max(this.shapeEnergy(rawMid, 1.35), intensity * 0.64) * gate;
+    // Upward compression stabilises the body of a held note. The raw deltas and
+    // spectral flux below stay uncompressed, preserving sharp attacks.
+    const linearIntensity = clamp(Math.max(0, rms - gateFloor) * this.sensitivity * 18.0);
+    const compressedIntensity = clamp(Math.pow(linearIntensity, 0.48) * 1.1);
+    if (detectChange) {
+      const sustainTarget = compressedIntensity * gate;
+      const sustainRelease = this.micGateHoldFrames > 0
+        ? 0.025 + (1 - this.micLevelStability) * 0.025
+        : 0.14;
+      const sustainSpeed = sustainTarget > this.micSustain ? 0.72 : sustainRelease;
+      this.micSustain += (sustainTarget - this.micSustain) * sustainSpeed;
+    }
+    const intensity = clamp(Math.max(compressedIntensity * gate, this.micSustain * 0.92));
+    const bass = Math.max(this.shapeEnergy(rawBass, 1.0) * gate, intensity * 0.42);
+    const mid = Math.max(this.shapeEnergy(rawMid, 1.35) * gate, intensity * 0.64);
     const high = this.shapeEnergy(rawHigh, 1.6) * gate;
     // Log-frequency pitch covers the useful microphone sweep (50 Hz–10 kHz).
     // It follows the dominant partial rather than the overall spectral mass, so
     // a vowel or whistle can bend the image even at a steady vocal amplitude.
     const pitch = this.dominantPitch(50, 10000);
     const pitchJump = detectChange ? Math.abs(pitch - this.previousPitch) : 0;
-    const intensityJump = detectChange ? Math.abs(rms - this.previousMicRms) : 0;
+    const intensityJump = detectChange ? Math.abs(rms - previousRms) : 0;
     let flux = 0;
     if (detectChange) {
       flux = Math.max(this.positiveFlux(1, 12) * 4.0, this.positiveFlux(12, 72) * 5.5);
@@ -473,7 +519,7 @@ export class AudioEngine {
     }
     const spasm = clamp(Math.max(intensityJump * 28.0, pitchJump * 4.2, flux * 1.9) * gate);
     const transient = clamp(Math.pow(spasm * this.sensitivity * this.transientBoost, 0.62));
-    const lead = clamp(Math.max(intensity * 0.86, this.shapeEnergy(rawLead, 1.7)) * this.leadBoost * gate);
+    const lead = clamp(Math.max(intensity * 0.86, this.shapeEnergy(rawLead, 1.7) * gate) * this.leadBoost);
     const extreme = clamp(Math.max(transient, pitchJump * 4.8, intensityJump * 32.0) * gate);
     const energy = clamp(Math.max(intensity, bass * 0.55, mid * 0.62));
     return [bass, mid, high, energy, transient, lead, pitch, extreme];
@@ -554,6 +600,11 @@ export class AudioEngine {
       this.frequencyData.fill(0);
       this.waveformData.fill(128);
       this.nativeLevel = 0;
+      if (this.mode === 'microphone') {
+        this.micGate = 0;
+        this.micGateHoldFrames = 0;
+        this.micSustain = 0;
+      }
     } else if (nativeCapture && this.nativeFrameSequence !== this.processedNativeSequence) {
       this.processedNativeSequence = this.nativeFrameSequence;
       freshFrame = true;
