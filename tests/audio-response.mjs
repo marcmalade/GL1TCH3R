@@ -7,6 +7,7 @@ function createEngine(mode) {
   engine.isAndroid = mode === 'system';
   engine.mode = mode;
   engine.setSensitivity(2.2);
+  engine.setMicrophoneGate(-50);
   engine.setResponse({ transient: 1.9, lead: 1.5 });
   return engine;
 }
@@ -40,6 +41,18 @@ const mic = createEngine('microphone');
 spectrum(mic, [[1, 20, 3]]);
 const micSilence = mic.analyseMicrophone(0.003, true);
 assert.ok(micSilence.every((value) => value === 0), 'le gate micro doit fermer le bruit de fond');
+
+const adjustableGate = createEngine('microphone');
+spectrum(adjustableGate, [[1, 20, 24]]);
+adjustableGate.setMicrophoneGate(-72);
+const openGate = adjustableGate.analyseMicrophone(0.006, true);
+assert.ok(openGate[3] > 0.15, `un gate ouvert doit laisser passer un signal discret: ${openGate[3]}`);
+adjustableGate.resetAnalysis();
+adjustableGate.setMicrophoneGate(-30);
+spectrum(adjustableGate, [[1, 20, 72]]);
+const closedGate = adjustableGate.analyseMicrophone(0.018, true);
+assert.ok(closedGate.every((value) => value === 0), 'un gate fort doit rejeter le même environnement');
+
 for (let i = 0; i < 4; i += 1) {
   spectrum(mic, [[1, 7, 80], [7, 24, 58], [24, 55, 34]]);
   mic.analyseMicrophone(0.018, true);
@@ -68,6 +81,7 @@ assert.ok(musicPeak[7] > 0.75, `une valeur extrême doit être exposée aux shad
 console.log('Audio profiles OK', {
   pitchSweep: sweepControls.map((value) => Number(value.toFixed(3))),
   micGate: micSilence[3],
+  adjustableGate: [Number(openGate[3].toFixed(3)), closedGate[3]],
   micPitchJump: Number(highVoice[7].toFixed(3)),
   musicBed: Number(compressedBed[3].toFixed(3)),
   musicPeak: Number(musicPeak[4].toFixed(3))

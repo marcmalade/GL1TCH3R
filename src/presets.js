@@ -54,6 +54,7 @@ export class PresetLibrary {
       inputSnapshot,
       settings: {
         sensitivity: Number(settings.sensitivity),
+        micGateDb: Number(settings.micGateDb),
         transient: Number(settings.transient),
         lead: Number(settings.lead),
         density: Number(settings.density),

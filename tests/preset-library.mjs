@@ -10,6 +10,7 @@ const { PresetLibrary } = await import('../src/presets.js');
 const library = new PresetLibrary();
 const settings = {
   sensitivity: 2.4,
+  micGateDb: -46,
   transient: 2.1,
   lead: 1.7,
   density: 0.66,
@@ -33,6 +34,7 @@ const record = library.save(library.create(engine, settings, inputSnapshot));
 assert.equal(library.list().length, 1);
 assert.deepEqual(record.engine.math, engine.math);
 assert.equal(record.settings.colors, true);
+assert.equal(record.settings.micGateDb, -46);
 assert.equal(record.inputSnapshot, inputSnapshot);
 
 const serialized = library.serialize(record);

@@ -45,6 +45,7 @@ export class AudioEngine {
     this.previousPitch = 0.5;
     this.analysisSampleRate = 48000;
     this.sensitivity = 2.2;
+    this.microphoneGateDb = -50;
     this.transientBoost = 1.9;
     this.leadBoost = 1.5;
     this.nativeLevel = 0;
@@ -96,6 +97,11 @@ export class AudioEngine {
 
   setSensitivity(value) {
     this.sensitivity = clamp(Number(value) || 2.2, 0.5, 3);
+  }
+
+  setMicrophoneGate(value) {
+    const numeric = Number(value);
+    this.microphoneGateDb = clamp(Number.isFinite(numeric) ? numeric : -50, -72, -24);
   }
 
   setResponse({ transient, lead } = {}) {
@@ -431,11 +437,16 @@ export class AudioEngine {
 
   analyseMicrophone(rms, detectChange = true) {
     const [rawBass, rawMid, rawHigh, rawLead] = this.rawFeatures();
-    const quiet = rms < Math.max(0.0065, this.micNoiseFloor * 1.6);
+    const manualGateFloor = Math.pow(10, this.microphoneGateDb / 20);
+    const quiet = rms < Math.max(manualGateFloor * 2.1, this.micNoiseFloor * 1.6);
     const floorRate = quiet ? 0.05 : 0.00035;
     this.micNoiseFloor += (Math.min(rms, 0.018) - this.micNoiseFloor) * floorRate;
-    const gateFloor = Math.max(0.0025, this.micNoiseFloor * 1.32);
-    const targetGate = smoothstep(gateFloor, gateFloor + 0.0065, rms);
+    // The user's dB threshold remains authoritative. Adaptive tracking can add
+    // at most ~5 dB, enough to calm a steady room bed without defeating the slider.
+    const adaptiveGateFloor = Math.min(this.micNoiseFloor * 1.32, manualGateFloor * 1.8);
+    const gateFloor = Math.max(manualGateFloor, adaptiveGateFloor);
+    const gateWidth = Math.max(0.0012, gateFloor * 1.8);
+    const targetGate = smoothstep(gateFloor, gateFloor + gateWidth, rms);
     this.micGate += (targetGate - this.micGate) * (targetGate > this.micGate ? 0.96 : 0.22);
     const gate = this.micGate < 0.018 ? 0 : 0.32 + this.micGate * 0.68;
     if (gate === 0) {

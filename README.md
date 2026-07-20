@@ -2,7 +2,7 @@
 
 Générateur minimal de visuels glitch audio-réactifs, pensé pour la projection plein écran en paysage ou en portrait. Le même cœur WebGL 2 tourne comme PWA sur PC et dans une coque Capacitor sur Android.
 
-## Ce que contient la V13
+## Ce que contient la V14
 
 - Le menu principal possède deux onglets explicites : `RÉGLAGES` pour les entrées et la réponse, `LOAD / SAVE` pour sauvegarder, charger, partager ou importer les seeds.
 - Le toggle `DÉ À L’ÉCRAN` choisit entre un dé tactile toujours visible et une scène totalement propre pour le MIDI. Lorsque le dé est masqué, un appui long sur le fond rouvre les réglages.
@@ -15,7 +15,7 @@ Générateur minimal de visuels glitch audio-réactifs, pensé pour la projectio
 - Géométrie sacrée et technologie-organique : superformule de Gielis, phyllotaxie de Vogel, rapports φ/π et métalliques, tables modulaires, membranes de Chladni/Bessel, gyroides, attracteurs de Clifford et De Jong, Möbius, vesica, Metatron, nœuds de tore, fibres de Hopf, Thue–Morse et cercles de Ford/Farey.
 - Générateur combinatoire déterministe en trois passes GPU : 20 espaces de coordonnées, 24 champs de déformation, 12 overlays, 16 feedbacks, 25 post-effets et huit modulateurs de mouvement. Les choix pondérés cachent les trames communes et ouvrent un espace de millions de combinaisons sans empiler des passes coûteuses.
 - Chaque tirage reçoit un ID `G8-…` de 64 bits. Le même fichier seed reproduit la configuration graphique, les réglages de réaction et une miniature WebP de la matière visuelle active (symbole ou image caméra); l’onglet `LOAD / SAVE` charge, sauvegarde, importe ou partage un `.gl1tch3r`.
-- Deux analyses distinctes : microphone avec gate adaptatif très léger, intensité et hauteur de voix; musique avec normalisation dynamique relative, crêtes et valeurs extrêmes.
+- Deux analyses distinctes : microphone avec gate adaptatif très léger, intensité et hauteur de voix; musique avec normalisation dynamique relative, crêtes et valeurs extrêmes. Le niveau du gate micro se règle de −72 à −24 dB pour s’adapter instantanément d’un studio silencieux à un lieu bruyant.
 - Analyse rapide sur 512 échantillons des basses, médiums, aigus, niveau, transients batterie, présence voix/lead, hauteur spectrale et extrêmes.
 - Sur Android, le microphone passe désormais par une capture native non traitée à petites lectures de 128 échantillons et trames d’analyse toutes les ~14 ms, au lieu du tampon WebRTC/WebView. Le gate adaptatif reste actif, avec une attaque visuelle micro plus directe.
 - Capture Android à faible latence par blocs de 256 échantillons, avec FFT glissante et mises à jour visuelles jusqu’à ~47 Hz.
@@ -29,7 +29,7 @@ Générateur minimal de visuels glitch audio-réactifs, pensé pour la projectio
 - Import de 1 à 8 images ou symboles, convertis localement en niveaux de gris continus sans recadrage destructif. Tant que la banque est chargée, chaque seed la traite comme une matière majeure : image centrale, mosaïque miroir, kaléidoscope, contour déformé, fondu séquentiel ou superposition de deux images. Le motif par défaut est une interférence procédurale neutre, jamais le logo.
 - Sortie projection : le bouton `ÉCRAN / PROJECTEUR` ouvre la diffusion Android et signale les écrans de présentation détectés. La Lenovo Tab M9 prend en charge Wi-Fi Display mais son USB-C 2.0 ne fournit pas de sortie vidéo; sur PC, le plein écran fonctionne avec un câble, le mirroring ou un bureau étendu. L’écran reste allumé pendant la performance.
 - MIDI Learn du dé avec mémorisation du canal et de la note, via Web MIDI sur PC et MIDI natif sur Android.
-- Réglages persistants de sensibilité globale, impacts, voix/lead, densité, résolution, couleurs et MIDI map.
+- Réglages persistants de sensibilité globale, gate micro, impacts, voix/lead, densité, résolution, couleurs et MIDI map. Le gate est également conservé dans chaque preset sauvegardé.
 - Le dé génère une nouvelle combinaison et reste affiché en mode tactile; son toggle permet de l’effacer entièrement pour une performance MIDI. L’ID éphémère disparaît après 5 secondes. Aucun titre de preset n’est exposé.
 - Easter egg génératif : chaque pression sur `SEVENTH MOON` crée un nouveau seed et redistribue selon une trame heptagonale le logo-sigil irradiant, le 7, la lune, le Cancer, le nombre 39, le pentacle et la signature « made with love by Arthur Lombard · 07/2026 ».
 - En mode microphone, une hauteur dominante logarithmique de 50 Hz à 10 kHz pilote explicitement, selon le seed, la forme et le zoom, la distorsion du feedback ou la couleur/iridescence. La dynamique conserve séparément son rôle de vélocité et d’impact.
