@@ -24,7 +24,7 @@
         </span>
       </button>
 
-      <section id="source-sheet" class="source-sheet" aria-labelledby="source-title">
+      <section id="source-sheet" class="source-sheet settings-sheet" aria-labelledby="source-title">
         <div class="source-content">
           <div class="sheet-heading">
             <p class="eyebrow">GL1TCH3R / CONTROL</p>
@@ -33,44 +33,54 @@
           <div class="sheet-tabs" role="tablist" aria-label="Sections du menu" data-i18n-aria="aria.menuSections">
             <button id="settings-tab" type="button" role="tab" aria-selected="true" data-i18n="menu.settings">RÉGLAGES</button>
             <button id="archive-tab" type="button" role="tab" aria-selected="false" data-i18n="menu.library">LOAD / SAVE</button>
+            <button id="help-tab" type="button" role="tab" aria-selected="false" data-i18n="menu.help">AIDE</button>
           </div>
           <h1 id="source-title" data-i18n="settings.title">Input → signal.</h1>
-          <div class="source-actions">
-            <button id="mic-source" type="button">
-              <span data-i18n="source.microphone">MICROPHONE</span>
-              <small data-i18n="source.microphoneHint">SON AMBIANT / LIVE</small>
-            </button>
-            <button id="system-source" type="button">
-              <span data-i18n="source.system">SON SYSTÈME</span>
-              <small data-i18n="source.systemHint">SPOTIFY / YOUTUBE</small>
-            </button>
-            <button id="file-source" type="button">
-              <span data-i18n="source.file">FICHIER / PLAYLIST</span>
-              <small data-i18n="source.fileHint">AUDIO · M3U8 + SEGMENTS</small>
-            </button>
-            <button id="camera-source" type="button">
-              <span data-i18n="source.camera">CAMÉRA</span>
-              <small data-i18n="source.cameraHint">IMAGE LIVE / SON CONSERVÉ</small>
-            </button>
+          <div class="input-section">
+            <p class="section-label" data-i18n="section.audioInputs">ENTRÉES AUDIO</p>
+            <div class="source-actions audio-actions">
+              <div class="microphone-input">
+                <button id="mic-source" type="button">
+                  <span data-i18n="source.microphone">MICROPHONE</span>
+                  <small data-i18n="source.microphoneHint">SON AMBIANT / LIVE</small>
+                </button>
+                <label class="setting-control mic-gate-control" for="mic-gate">
+                  <span><span data-i18n="settings.micGate">GATE MICRO</span> <output id="mic-gate-value" for="mic-gate">−50 dB</output></span>
+                  <input id="mic-gate" type="range" min="-72" max="-24" step="1" value="-50" />
+                </label>
+              </div>
+              <button id="system-source" type="button">
+                <span data-i18n="source.system">SON SYSTÈME</span>
+                <small data-i18n="source.systemHint">SPOTIFY / YOUTUBE</small>
+              </button>
+              <button id="file-source" type="button">
+                <span data-i18n="source.file">FICHIER / PLAYLIST</span>
+                <small data-i18n="source.fileHint">AUDIO · M3U8 + SEGMENTS</small>
+              </button>
+            </div>
           </div>
 
-          <div class="symbol-input-row">
-            <button id="symbol-source" type="button">
-              <span data-i18n="symbol.title">IMAGES / SYMBOLES</span>
-              <small data-i18n="symbol.hint">1 À 8 MOTIFS · NIVEAUX DE GRIS</small>
-            </button>
-            <p id="symbol-status">MOTIF PROCÉDURAL / DÉFAUT</p>
-            <button id="reset-symbol" class="text-button" type="button" data-i18n="symbol.remove" hidden>RETIRER LES IMAGES</button>
+          <div class="input-section visual-input-section">
+            <p class="section-label" data-i18n="section.visualInputs">ENTRÉES VISUELLES</p>
+            <div class="visual-actions">
+              <button id="camera-source" type="button">
+                <span data-i18n="source.camera">CAMÉRA</span>
+                <small data-i18n="source.cameraHint">IMAGE LIVE / SON CONSERVÉ</small>
+              </button>
+              <div class="symbol-input-card">
+                <button id="symbol-source" type="button">
+                  <span data-i18n="symbol.title">IMAGES / SYMBOLES</span>
+                  <small id="symbol-status">MOTIF PROCÉDURAL / DÉFAUT</small>
+                </button>
+                <button id="reset-symbol" class="text-button" type="button" data-i18n="symbol.remove" hidden>RETIRER LES IMAGES</button>
+              </div>
+            </div>
           </div>
 
           <div class="settings-grid">
             <label class="setting-control" for="sensitivity">
               <span><span data-i18n="settings.sensitivity">SENSIBILITÉ</span> <output id="sensitivity-value" for="sensitivity">2.2×</output></span>
               <input id="sensitivity" type="range" min="0.5" max="3" step="0.1" value="2.2" />
-            </label>
-            <label class="setting-control" for="mic-gate">
-              <span><span data-i18n="settings.micGate">GATE MICRO</span> <output id="mic-gate-value" for="mic-gate">−50 dB</output></span>
-              <input id="mic-gate" type="range" min="-72" max="-24" step="1" value="-50" />
             </label>
             <label class="setting-control" for="transient">
               <span><span data-i18n="settings.impacts">IMPACTS</span> <output id="transient-value" for="transient">1.9×</output></span>
@@ -89,18 +99,6 @@
               <select id="resolution">
                 <option value="max" data-i18n="settings.maximum">MAXIMALE</option>
                 <option value="balanced" data-i18n="settings.balanced">ÉQUILIBRÉE</option>
-              </select>
-            </label>
-            <label class="setting-control" for="language">
-              <span data-i18n="settings.language">LANGUE</span>
-              <select id="language">
-                <option value="fr">FRANÇAIS</option>
-                <option value="en">ENGLISH</option>
-                <option value="de">DEUTSCH</option>
-                <option value="es">ESPAÑOL</option>
-                <option value="zh">中文</option>
-                <option value="ja">日本語</option>
-                <option value="ar">العربية</option>
               </select>
             </label>
             <div class="setting-control">
@@ -158,7 +156,6 @@
           <div class="sheet-footer">
             <div class="footer-actions">
               <button id="demo-source" class="text-button" type="button" data-i18n="source.none">AUCUNE SOURCE / IMAGE FIXE</button>
-              <button id="credit-button" class="text-button credit-button" type="button" data-i18n="source.credit">CRÉDIT / SEVENTH MOON</button>
             </div>
             <p id="source-note" class="source-note" data-i18n="source.profileHint">Le profil de réaction s’adapte automatiquement au micro ou à la musique.</p>
           </div>
@@ -176,6 +173,7 @@
           <div class="sheet-tabs" role="tablist" aria-label="Sections du menu" data-i18n-aria="aria.menuSections">
             <button id="settings-tab-alt" type="button" role="tab" aria-selected="false" data-i18n="menu.settings">RÉGLAGES</button>
             <button id="archive-tab-alt" type="button" role="tab" aria-selected="true" data-i18n="menu.library">LOAD / SAVE</button>
+            <button id="help-tab-alt" type="button" role="tab" aria-selected="false" data-i18n="menu.help">AIDE</button>
           </div>
           <h1 id="preset-title" data-i18n="library.title">Load / save / share.</h1>
           <div class="current-seed">
@@ -194,6 +192,53 @@
           <div id="preset-list" class="preset-list"></div>
           <p id="preset-note" class="source-note preset-note" data-i18n="library.reproduce">LOAD REPRODUIT LE SEED, SES RÉGLAGES ET SA MATIÈRE VISUELLE</p>
           <input id="preset-file" type="file" accept=".gl1tch3r,application/json" hidden />
+        </div>
+      </section>
+
+      <section id="help-sheet" class="source-sheet help-sheet" aria-labelledby="help-title" hidden>
+        <div class="source-content help-content">
+          <div class="sheet-heading">
+            <p class="eyebrow">GL1TCH3R / CONTROL</p>
+            <button id="close-help" class="close-source" type="button" aria-label="Fermer l’aide" data-i18n="menu.close" data-i18n-aria="aria.closeHelp">FERMER</button>
+          </div>
+          <div class="sheet-tabs" role="tablist" aria-label="Sections du menu" data-i18n-aria="aria.menuSections">
+            <button id="settings-tab-help" type="button" role="tab" aria-selected="false" data-i18n="menu.settings">RÉGLAGES</button>
+            <button id="archive-tab-help" type="button" role="tab" aria-selected="false" data-i18n="menu.library">LOAD / SAVE</button>
+            <button id="help-tab-help" type="button" role="tab" aria-selected="true" data-i18n="menu.help">AIDE</button>
+          </div>
+          <div class="help-heading">
+            <div>
+              <h1 id="help-title" data-i18n="help.title">Aide / langage / crédits.</h1>
+              <p class="help-intro" data-i18n="help.intro">Un instrument visuel : choisissez une source, réglez sa réponse, puis jouez le dé.</p>
+            </div>
+            <label class="setting-control language-control" for="language">
+              <span data-i18n="settings.language">LANGUE</span>
+              <select id="language">
+                <option value="fr">FRANÇAIS</option>
+                <option value="en">ENGLISH</option>
+                <option value="de">DEUTSCH</option>
+                <option value="es">ESPAÑOL</option>
+                <option value="zh">中文</option>
+                <option value="ja">日本語</option>
+                <option value="ar">العربية</option>
+              </select>
+            </label>
+          </div>
+          <div class="manual-grid">
+            <article><span>01</span><h2 data-i18n="help.audioTitle">Choisir le son</h2><p data-i18n="help.audioBody">Micro pour le live ; Son système pour Spotify ou YouTube ; Fichier pour audio et playlists HLS.</p></article>
+            <article><span>02</span><h2 data-i18n="help.visualTitle">Ajouter une image</h2><p data-i18n="help.visualBody">Caméra et Images/Symboles nourrissent la matière visuelle sans remplacer la source sonore.</p></article>
+            <article><span>03</span><h2 data-i18n="help.controlsTitle">Modeler la réponse</h2><p data-i18n="help.controlsBody">Sensibilité règle l’énergie globale ; Impacts cible les attaques ; Voix/Lead suit la présence ; Densité organise la quantité de détails.</p></article>
+            <article><span>04</span><h2 data-i18n="help.performTitle">Jouer</h2><p data-i18n="help.performBody">Touchez le dé ou envoyez la note MIDI apprise. Chaque tirage crée un seed reproductible.</p></article>
+            <article><span>05</span><h2 data-i18n="help.saveTitle">Sauver et projeter</h2><p data-i18n="help.saveBody">Load/Save mémorise et partage un état. Écran/Projecteur ouvre la sortie adaptée, puis passez en plein écran.</p></article>
+            <article><span>06</span><h2 data-i18n="help.tipTitle">Réglage rapide</h2><p data-i18n="help.tipBody">Commencez au point neutre. Baissez Densité pour un signe minimal ; montez Impacts pour une batterie nerveuse ; ajustez Gate uniquement au micro.</p></article>
+          </div>
+          <div class="credits-panel">
+            <div>
+              <span data-i18n="help.credits">CRÉDITS</span>
+              <p>made with love by Arthur Lombard · 07/2026</p>
+            </div>
+            <button id="credit-button" type="button" data-i18n="help.launchCredits">LANCER SEVENTH MOON</button>
+          </div>
         </div>
       </section>
 

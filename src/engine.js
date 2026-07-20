@@ -84,6 +84,11 @@ const SAFE_SPACE_MODES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 
 const SAFE_FEEDBACK_FX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15];
 const SAFE_POST_FX = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 22, 23, 24];
 const TEAR_POST_FX = [8, 13, 20, 21];
+const SCENE_PROGRAM_KEYS = Array.from({ length: 3 }, (_, scene) => (
+  Array.from({ length: 2 }, (_, field) => (
+    Array.from({ length: 2 }, (_, space) => `${scene}:${field}:${space}`)
+  )).flat()
+)).flat();
 
 export function densityControlToScale(value) {
   const safe = Math.max(0.15, Math.min(1.65, Number(value) || 0.75));
@@ -1535,6 +1540,22 @@ function createProgram(gl, fragmentSource) {
   return program;
 }
 
+function beginParallelProgram(gl, fragmentSource) {
+  const program = gl.createProgram();
+  const vertex = gl.createShader(gl.VERTEX_SHADER);
+  const fragment = gl.createShader(gl.FRAGMENT_SHADER);
+  gl.shaderSource(vertex, VERTEX_SHADER);
+  gl.shaderSource(fragment, fragmentSource);
+  gl.compileShader(vertex);
+  gl.compileShader(fragment);
+  gl.attachShader(program, vertex);
+  gl.attachShader(program, fragment);
+  gl.linkProgram(program);
+  gl.deleteShader(vertex);
+  gl.deleteShader(fragment);
+  return program;
+}
+
 function sceneShaderVariant(sceneVariant, fieldVariant = 0, spaceVariant = 0) {
   return SCENE_SHADER.replace(
     '#version 300 es',
@@ -1785,6 +1806,8 @@ export class GlitchEngine {
     };
     this.scenePrograms = new Map([['0:0:0', scenePrimary]]);
     this.unavailableSceneVariants = new Set();
+    this.parallelShaderCompile = gl.getExtension('KHR_parallel_shader_compile');
+    this.pendingSceneProgram = null;
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
     this.frequencyTexture = createAudioTexture(gl, audio.frequencyData);
@@ -1833,6 +1856,53 @@ export class GlitchEngine {
 
   uniform(program, name) {
     return this.gl.getUniformLocation(program, name);
+  }
+
+  finishPendingSceneProgram() {
+    const pending = this.pendingSceneProgram;
+    if (!pending) return;
+    const extension = this.parallelShaderCompile;
+    if (!this.gl.getProgramParameter(pending.program, extension.COMPLETION_STATUS_KHR)) return;
+    this.pendingSceneProgram = null;
+    if (!this.gl.getProgramParameter(pending.program, this.gl.LINK_STATUS)) {
+      const info = this.gl.getProgramInfoLog(pending.program);
+      this.gl.deleteProgram(pending.program);
+      this.unavailableSceneVariants.add(pending.key);
+      console.error(`Scene shader ${pending.key} unavailable; using a lightweight family.`, info);
+      return;
+    }
+    this.scenePrograms.set(pending.key, pending.program);
+  }
+
+  ensureSceneProgram(programKey) {
+    if (this.scenePrograms.has(programKey)) return true;
+    if (this.unavailableSceneVariants.has(programKey)) return false;
+    if (this.parallelShaderCompile) {
+      this.finishPendingSceneProgram();
+      if (this.scenePrograms.has(programKey)) return true;
+      if (this.pendingSceneProgram) return false;
+      const [sceneVariant, fieldVariant, spaceVariant] = programKey.split(':').map(Number);
+      this.pendingSceneProgram = {
+        key: programKey,
+        program: beginParallelProgram(
+          this.gl,
+          sceneShaderVariant(sceneVariant, fieldVariant, spaceVariant)
+        )
+      };
+      return false;
+    }
+    const [sceneVariant, fieldVariant, spaceVariant] = programKey.split(':').map(Number);
+    try {
+      this.scenePrograms.set(
+        programKey,
+        createProgram(this.gl, sceneShaderVariant(sceneVariant, fieldVariant, spaceVariant))
+      );
+      return true;
+    } catch (error) {
+      this.unavailableSceneVariants.add(programKey);
+      console.error(`Scene shader ${programKey} unavailable; using a lightweight family.`, error);
+      return false;
+    }
   }
 
   randomize(presetId = generatePresetId()) {
@@ -2284,22 +2354,17 @@ export class GlitchEngine {
     const spaceVariant = this.config.space < 16 ? 0 : 1;
     const programKey = `${sceneVariant}:${fieldVariant}:${spaceVariant}`;
     let p = this.scenePrograms.get('0:0:0');
-    if (programKey !== '0:0:0' && !this.unavailableSceneVariants.has(programKey)) {
-      if (!this.scenePrograms.has(programKey)) {
-        try {
-          this.scenePrograms.set(
-            programKey,
-            createProgram(gl, sceneShaderVariant(sceneVariant, fieldVariant, spaceVariant))
-          );
-        } catch (error) {
-          this.unavailableSceneVariants.add(programKey);
-          this.config.model = Math.floor(Math.abs(this.config.seed)) % 25;
-          this.config.field %= 16;
-          this.config.space %= 16;
-          console.error('Scene shader unavailable; using a lightweight family.', error);
-        }
+    let drawModel = this.config.model;
+    let drawField = this.config.field;
+    let drawSpace = this.config.space;
+    if (programKey !== '0:0:0') {
+      if (this.ensureSceneProgram(programKey)) {
+        p = this.scenePrograms.get(programKey);
+      } else {
+        drawModel = Math.floor(Math.abs(this.config.seed)) % 25;
+        drawField %= 16;
+        drawSpace %= 16;
       }
-      if (this.scenePrograms.has(programKey)) p = this.scenePrograms.get(programKey);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.targets.scene.framebuffer);
     gl.viewport(0, 0, this.width, this.height);
@@ -2320,10 +2385,10 @@ export class GlitchEngine {
     gl.uniform1f(this.uniform(p, 'uMotionDepth'), this.config.motionDepth);
     gl.uniform1f(this.uniform(p, 'uTear'), this.config.tearStage === 1 ? this.config.tearStrength : 0);
     gl.uniform4f(this.uniform(p, 'uMath'), ...this.config.math);
-    gl.uniform1i(this.uniform(p, 'uModel'), this.config.model);
+    gl.uniform1i(this.uniform(p, 'uModel'), drawModel);
     gl.uniform1i(this.uniform(p, 'uResponse'), this.config.response);
-    gl.uniform1i(this.uniform(p, 'uSpaceMode'), this.config.space);
-    gl.uniform1i(this.uniform(p, 'uFieldMode'), this.config.field);
+    gl.uniform1i(this.uniform(p, 'uSpaceMode'), drawSpace);
+    gl.uniform1i(this.uniform(p, 'uFieldMode'), drawField);
     gl.uniform1i(this.uniform(p, 'uOverlay'), this.config.overlay);
     gl.uniform1i(this.uniform(p, 'uCameraActive'), this.cameraSource ? 1 : 0);
     gl.uniform1i(this.uniform(p, 'uSymbolActive'), this.customSymbols ? 1 : 0);
@@ -2465,4 +2530,4 @@ export class GlitchEngine {
   }
 }
 
-export { SCENE_NAMES, createSeededRandom, createSymbolPlan, generatePresetId };
+export { SCENE_NAMES, SCENE_PROGRAM_KEYS, createSeededRandom, createSymbolPlan, generatePresetId };

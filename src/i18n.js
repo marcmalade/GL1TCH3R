@@ -189,6 +189,90 @@ const MESSAGES = {
   }
 };
 
+const HELP_MESSAGES = {
+  fr: {
+    'aria.closeHelp': 'Fermer l’aide', 'menu.help': 'AIDE', 'section.audioInputs': 'ENTRÉES AUDIO', 'section.visualInputs': 'ENTRÉES VISUELLES',
+    'help.title': 'Aide / langue / crédits.', 'help.intro': 'Un instrument visuel : choisissez une source, réglez sa réponse, puis jouez le dé.',
+    'help.audioTitle': 'Choisir le son', 'help.audioBody': 'Micro pour le live ; Son système pour Spotify ou YouTube ; Fichier pour l’audio et les playlists HLS.',
+    'help.visualTitle': 'Ajouter une image', 'help.visualBody': 'Caméra et Images/Symboles nourrissent la matière visuelle sans remplacer la source sonore.',
+    'help.controlsTitle': 'Modeler la réponse', 'help.controlsBody': 'Sensibilité règle l’énergie ; Impacts cible les attaques ; Voix/Lead suit la présence ; Densité organise les détails.',
+    'help.performTitle': 'Jouer', 'help.performBody': 'Touchez le dé ou envoyez la note MIDI apprise. Chaque tirage crée un seed reproductible.',
+    'help.saveTitle': 'Sauver et projeter', 'help.saveBody': 'Load/Save mémorise ou partage un état. Écran/Projecteur ouvre la sortie adaptée ; passez ensuite en plein écran.',
+    'help.tipTitle': 'Réglage rapide', 'help.tipBody': 'Partez du point neutre. Baissez Densité pour épurer ; montez Impacts pour la batterie ; ajustez Gate uniquement au micro.',
+    'help.credits': 'CRÉDITS', 'help.launchCredits': 'LANCER SEVENTH MOON'
+  },
+  en: {
+    'aria.closeHelp': 'Close help', 'menu.help': 'HELP', 'section.audioInputs': 'AUDIO INPUTS', 'section.visualInputs': 'VISUAL INPUTS',
+    'help.title': 'Help / language / credits.', 'help.intro': 'A visual instrument: choose a source, shape its response, then play the dice.',
+    'help.audioTitle': 'Choose the sound', 'help.audioBody': 'Mic for live sound; System Audio for Spotify or YouTube; File for audio and HLS playlists.',
+    'help.visualTitle': 'Add an image', 'help.visualBody': 'Camera and Images/Symbols feed the visual material without replacing the audio source.',
+    'help.controlsTitle': 'Shape the response', 'help.controlsBody': 'Sensitivity sets energy; Impacts targets attacks; Voice/Lead follows presence; Density controls detail.',
+    'help.performTitle': 'Perform', 'help.performBody': 'Tap the dice or send the learned MIDI note. Every roll creates a reproducible seed.',
+    'help.saveTitle': 'Save and project', 'help.saveBody': 'Load/Save stores or shares a state. Screen/Projector opens the suitable output; then use fullscreen.',
+    'help.tipTitle': 'Quick setup', 'help.tipBody': 'Start from neutral. Lower Density for minimal forms; raise Impacts for drums; adjust Gate only for the mic.',
+    'help.credits': 'CREDITS', 'help.launchCredits': 'LAUNCH SEVENTH MOON'
+  },
+  de: {
+    'aria.closeHelp': 'Hilfe schließen', 'menu.help': 'HILFE', 'section.audioInputs': 'AUDIOEINGÄNGE', 'section.visualInputs': 'BILDEINGÄNGE',
+    'help.title': 'Hilfe / Sprache / Credits.', 'help.intro': 'Ein visuelles Instrument: Quelle wählen, Reaktion formen und den Würfel spielen.',
+    'help.audioTitle': 'Audio wählen', 'help.audioBody': 'Mikro für Live-Sound; Systemaudio für Spotify oder YouTube; Datei für Audio und HLS-Playlists.',
+    'help.visualTitle': 'Bild hinzufügen', 'help.visualBody': 'Kamera und Bilder/Symbole speisen das Bildmaterial, ohne die Audioquelle zu ersetzen.',
+    'help.controlsTitle': 'Reaktion formen', 'help.controlsBody': 'Empfindlichkeit steuert Energie; Impulse die Attacken; Stimme/Lead die Präsenz; Dichte die Details.',
+    'help.performTitle': 'Spielen', 'help.performBody': 'Würfel antippen oder gelernte MIDI-Note senden. Jeder Wurf erzeugt einen reproduzierbaren Seed.',
+    'help.saveTitle': 'Sichern und projizieren', 'help.saveBody': 'Laden/Speichern merkt oder teilt einen Zustand. Bildschirm/Projektor öffnet die Ausgabe; danach Vollbild nutzen.',
+    'help.tipTitle': 'Schnellstart', 'help.tipBody': 'Neutral beginnen. Dichte für Minimalismus senken; Impulse für Drums erhöhen; Gate nur beim Mikro anpassen.',
+    'help.credits': 'CREDITS', 'help.launchCredits': 'SEVENTH MOON STARTEN'
+  },
+  es: {
+    'aria.closeHelp': 'Cerrar ayuda', 'menu.help': 'AYUDA', 'section.audioInputs': 'ENTRADAS DE AUDIO', 'section.visualInputs': 'ENTRADAS VISUALES',
+    'help.title': 'Ayuda / idioma / créditos.', 'help.intro': 'Un instrumento visual: elige una fuente, modela su respuesta y toca el dado.',
+    'help.audioTitle': 'Elegir el sonido', 'help.audioBody': 'Micro para directo; Sonido del sistema para Spotify o YouTube; Archivo para audio y playlists HLS.',
+    'help.visualTitle': 'Añadir una imagen', 'help.visualBody': 'Cámara e Imágenes/Símbolos alimentan la materia visual sin sustituir la fuente de audio.',
+    'help.controlsTitle': 'Modelar la respuesta', 'help.controlsBody': 'Sensibilidad regula energía; Impactos los ataques; Voz/Lead la presencia; Densidad los detalles.',
+    'help.performTitle': 'Tocar', 'help.performBody': 'Pulsa el dado o envía la nota MIDI aprendida. Cada tirada crea un seed reproducible.',
+    'help.saveTitle': 'Guardar y proyectar', 'help.saveBody': 'Load/Save guarda o comparte un estado. Pantalla/Proyector abre la salida; después usa pantalla completa.',
+    'help.tipTitle': 'Ajuste rápido', 'help.tipBody': 'Empieza en neutro. Baja Densidad para depurar; sube Impactos para batería; ajusta Gate solo con el micro.',
+    'help.credits': 'CRÉDITOS', 'help.launchCredits': 'ABRIR SEVENTH MOON'
+  },
+  zh: {
+    'aria.closeHelp': '关闭帮助', 'menu.help': '帮助', 'section.audioInputs': '音频输入', 'section.visualInputs': '视觉输入',
+    'help.title': '帮助 / 语言 / 制作信息。', 'help.intro': '这是一件视觉乐器：选择输入，塑造响应，然后演奏骰子。',
+    'help.audioTitle': '选择声音', 'help.audioBody': '麦克风用于现场；系统声音用于 Spotify 或 YouTube；文件用于音频和 HLS 播放列表。',
+    'help.visualTitle': '加入图像', 'help.visualBody': '摄像头和图像/符号提供视觉素材，不会替换声音输入。',
+    'help.controlsTitle': '塑造响应', 'help.controlsBody': '灵敏度控制能量；冲击跟踪起音；人声/主奏跟踪存在感；密度控制细节量。',
+    'help.performTitle': '演奏', 'help.performBody': '点击骰子或发送已学习的 MIDI 音符。每次生成都带有可复现的 seed。',
+    'help.saveTitle': '保存与投影', 'help.saveBody': '载入/保存可记录或分享状态。屏幕/投影仪会打开合适的输出，然后使用全屏。',
+    'help.tipTitle': '快速设置', 'help.tipBody': '从中性值开始。降低密度获得极简图形；提高冲击强化鼓点；门限只用于麦克风。',
+    'help.credits': '制作信息', 'help.launchCredits': '启动 SEVENTH MOON'
+  },
+  ja: {
+    'aria.closeHelp': 'ヘルプを閉じる', 'menu.help': 'ヘルプ', 'section.audioInputs': 'オーディオ入力', 'section.visualInputs': '映像入力',
+    'help.title': 'ヘルプ / 言語 / クレジット。', 'help.intro': '音のための映像楽器です。入力を選び、反応を整え、ダイスを演奏します。',
+    'help.audioTitle': '音を選ぶ', 'help.audioBody': 'ライブはマイク、Spotify・YouTube はシステム音声、音源と HLS はファイルを使います。',
+    'help.visualTitle': '画像を加える', 'help.visualBody': 'カメラと画像/シンボルは、音声入力を保ったまま映像素材として使われます。',
+    'help.controlsTitle': '反応を整える', 'help.controlsBody': '感度は全体、インパクトはアタック、ボイス/リードは存在感、密度は細部を調整します。',
+    'help.performTitle': '演奏する', 'help.performBody': 'ダイスをタップするか、学習した MIDI ノートを送信。各操作は再現可能な seed を作ります。',
+    'help.saveTitle': '保存と投影', 'help.saveBody': 'ロード/セーブで状態を保存・共有。画面/プロジェクターで出力を開き、全画面にします。',
+    'help.tipTitle': 'クイック設定', 'help.tipBody': '中立値から開始。密度を下げて簡潔に、インパクトを上げてドラムを強調。ゲートはマイク時のみ調整。',
+    'help.credits': 'クレジット', 'help.launchCredits': 'SEVENTH MOON を起動'
+  },
+  ar: {
+    'aria.closeHelp': 'إغلاق المساعدة', 'menu.help': 'المساعدة', 'section.audioInputs': 'مداخل الصوت', 'section.visualInputs': 'المداخل البصرية',
+    'help.title': 'المساعدة / اللغة / الشكر.', 'help.intro': 'آلة بصرية: اختر مصدراً، شكّل استجابته، ثم اعزف بالنرد.',
+    'help.audioTitle': 'اختر الصوت', 'help.audioBody': 'الميكروفون للبث المباشر؛ صوت النظام لـ Spotify أو YouTube؛ والملف للصوت وقوائم HLS.',
+    'help.visualTitle': 'أضف صورة', 'help.visualBody': 'تغذي الكاميرا والصور/الرموز المادة البصرية من دون استبدال مصدر الصوت.',
+    'help.controlsTitle': 'شكّل الاستجابة', 'help.controlsBody': 'الحساسية تضبط الطاقة؛ النبضات تلتقط الهجوم؛ الصوت/اللحن يتبع الحضور؛ والكثافة تنظم التفاصيل.',
+    'help.performTitle': 'اعزف', 'help.performBody': 'المس النرد أو أرسل نغمة MIDI المتعلّمة. كل رمية تنشئ seed قابلاً للاستعادة.',
+    'help.saveTitle': 'احفظ واعرض', 'help.saveBody': 'يحفظ Load/Save الحالة أو يشاركها. تفتح الشاشة/جهاز العرض الخرج المناسب؛ ثم استخدم ملء الشاشة.',
+    'help.tipTitle': 'إعداد سريع', 'help.tipBody': 'ابدأ من الوضع المحايد. اخفض الكثافة للتبسيط؛ ارفع النبضات للطبول؛ واضبط البوابة مع الميكروفون فقط.',
+    'help.credits': 'الشكر', 'help.launchCredits': 'تشغيل SEVENTH MOON'
+  }
+};
+
+Object.entries(HELP_MESSAGES).forEach(([language, messages]) => {
+  Object.assign(MESSAGES[language], messages);
+});
+
 export function normalizeLanguage(value) {
   const code = String(value || '').toLowerCase().split('-')[0];
   return LANGUAGE_OPTIONS.some((option) => option.code === code) ? code : 'fr';

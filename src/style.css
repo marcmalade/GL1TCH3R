@@ -141,6 +141,10 @@ body {
   transition: opacity 260ms ease, visibility 260ms ease;
 }
 
+.settings-sheet {
+  overflow-y: hidden;
+}
+
 .source-sheet[hidden] {
   display: grid;
   opacity: 0;
@@ -329,6 +333,116 @@ body {
 .preset-delete:focus-visible { color: #fff; outline: none; background: rgba(255, 255, 255, 0.06); }
 .preset-note { max-width: none; margin-top: 18px; text-align: left; }
 
+.help-content {
+  width: min(980px, calc(100vw - 48px));
+}
+
+.help-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  align-items: end;
+  gap: 34px;
+  margin-bottom: 22px;
+}
+
+.help-heading h1 {
+  margin-bottom: 10px;
+}
+
+.help-intro {
+  max-width: 660px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.46);
+  font-size: 11px;
+  line-height: 1.55;
+  letter-spacing: 0.05em;
+}
+
+.language-control {
+  align-self: end;
+}
+
+.manual-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.manual-grid article {
+  position: relative;
+  min-height: 126px;
+  padding: 16px 18px;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.manual-grid article > span {
+  color: rgba(255, 255, 255, 0.24);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.manual-grid h2 {
+  margin: 12px 0 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.manual-grid p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.46);
+  font-size: 9px;
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+}
+
+.credits-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+.credits-panel span {
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+
+.credits-panel p {
+  margin: 5px 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.credits-panel button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.035);
+  font: inherit;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+.credits-panel button:hover,
+.credits-panel button:focus-visible {
+  color: #000;
+  background: #fff;
+  outline: none;
+}
+
 .eyebrow {
   color: rgba(255, 255, 255, 0.48);
 }
@@ -342,9 +456,26 @@ h1 {
   text-transform: uppercase;
 }
 
+.input-section {
+  display: grid;
+  gap: 8px;
+}
+
+.input-section + .input-section {
+  margin-top: 10px;
+}
+
+.section-label {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.36);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+
 .source-actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -362,6 +493,112 @@ h1 {
   letter-spacing: 0.18em;
   text-align: left;
   cursor: pointer;
+}
+
+.microphone-input {
+  display: grid;
+  grid-template-rows: minmax(64px, 1fr) auto;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.microphone-input > button {
+  width: 100%;
+  min-height: 64px;
+  border: 0;
+  background: transparent;
+}
+
+.microphone-input:has(> button.is-active) {
+  border-color: #fff;
+}
+
+.mic-gate-control {
+  gap: 2px;
+  padding: 0 14px 7px;
+}
+
+.mic-gate-control > span {
+  font-size: 7px;
+  letter-spacing: 0.13em;
+}
+
+.mic-gate-control input[type="range"] {
+  height: 12px;
+}
+
+.visual-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.visual-actions > button,
+.symbol-input-card > button:first-child {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.03);
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.visual-actions button small {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.42);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visual-actions > button:hover,
+.visual-actions > button:focus-visible,
+.symbol-input-card > button:first-child:hover,
+.symbol-input-card > button:first-child:focus-visible {
+  border-color: #fff;
+  color: #000;
+  background: #fff;
+  outline: none;
+}
+
+.visual-actions button:hover small,
+.visual-actions button:focus-visible small {
+  color: rgba(0, 0, 0, 0.58);
+}
+
+.visual-actions button.is-active {
+  border-color: #fff;
+}
+
+.symbol-input-card {
+  position: relative;
+  min-width: 0;
+}
+
+.symbol-input-card > button:first-child:disabled,
+.visual-actions > button:disabled { opacity: 0.35; }
+
+.symbol-input-card .text-button {
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  z-index: 1;
+  padding: 2px 4px;
+  color: rgba(255, 255, 255, 0.66);
+  background: #050505;
+  font-size: 7px;
+  letter-spacing: 0.1em;
 }
 
 .source-actions button[hidden] {
@@ -396,51 +633,17 @@ h1 {
   border-color: #fff;
 }
 
-.symbol-input-row {
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) auto auto;
-  align-items: center;
-  gap: 18px;
-  margin-top: 10px;
-}
-
-.symbol-input-row > button:first-child {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 18px;
-  min-height: 42px;
-  padding: 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #fff;
-  background: rgba(255, 255, 255, 0.025);
-  font: inherit;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  cursor: pointer;
-}
-
-.symbol-input-row > button:first-child small,
-.symbol-input-row p {
-  color: rgba(255, 255, 255, 0.38);
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 8px;
-  letter-spacing: 0.12em;
-}
-
-.symbol-input-row p { margin: 0; white-space: nowrap; }
-.symbol-input-row > button:first-child:disabled { opacity: 0.35; }
-
 .settings-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px 34px;
-  margin-top: 30px;
+  margin-top: 20px;
 }
 
 @media (max-width: 760px) and (min-width: 541px) {
   .source-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manual-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .setting-control {
@@ -721,9 +924,7 @@ html[dir="rtl"] .scene-label {
   h1 { margin-bottom: 26px; }
   .source-actions { grid-template-columns: 1fr; }
   .source-actions button { min-height: 58px; }
-  .symbol-input-row { grid-template-columns: 1fr auto; gap: 10px; }
-  .symbol-input-row > button:first-child { grid-column: 1 / -1; }
-  .symbol-input-row p { white-space: normal; }
+  .visual-actions { grid-template-columns: 1fr; }
   .settings-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 24px; }
   .midi-map { grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
   .midi-controls { grid-template-columns: 1fr 86px 106px; }
@@ -733,20 +934,40 @@ html[dir="rtl"] .scene-label {
   .preset-actions { grid-template-columns: 1fr; }
   .preset-actions button { min-height: 52px; }
   .current-seed { align-items: start; flex-direction: column; gap: 8px; }
+  .help-heading { grid-template-columns: 1fr; gap: 18px; }
+  .manual-grid { grid-template-columns: 1fr; }
+  .manual-grid article { min-height: auto; }
+  .credits-panel { align-items: stretch; flex-direction: column; }
 }
 
 @media (orientation: portrait) {
   .source-content { align-self: center; }
+  .settings-sheet { overflow-y: auto; }
 }
 
-@media (orientation: landscape) and (max-height: 620px) {
+@media (orientation: landscape) and (max-height: 700px) {
   .source-sheet { place-items: start center; }
-  .source-content { padding-block: 12px; }
-  h1 { font-size: 32px; margin-bottom: 20px; }
-  .settings-grid { margin-top: 20px; gap-block: 12px; }
-  .midi-map { margin-top: 16px; padding-top: 14px; }
-  .source-actions button { min-height: 58px; }
-  .sheet-footer { margin-top: 16px; }
+  .source-content { padding-block: 0; }
+  .sheet-heading { margin-bottom: 10px; }
+  .sheet-tabs { margin-bottom: 12px; }
+  h1 { font-size: 30px; margin-bottom: 12px; }
+  .input-section { gap: 5px; }
+  .input-section + .input-section { margin-top: 6px; }
+  .microphone-input { grid-template-rows: minmax(50px, 1fr) auto; }
+  .source-actions button { min-height: 50px; padding-block: 9px; }
+  .mic-gate-control { padding-bottom: 4px; }
+  .visual-actions > button,
+  .symbol-input-card > button:first-child { min-height: 50px; padding-block: 7px; }
+  .settings-grid { margin-top: 12px; gap-block: 6px; }
+  .setting-control { gap: 7px; }
+  .midi-map { margin-top: 10px; padding-top: 10px; }
+  .sheet-footer { margin-top: 10px; }
+  .help-heading { margin-bottom: 14px; }
+  .manual-grid article { min-height: 106px; padding: 12px 14px; }
+}
+
+@media (orientation: landscape) and (max-height: 700px) and (max-width: 899px) {
+  .settings-sheet { overflow-y: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

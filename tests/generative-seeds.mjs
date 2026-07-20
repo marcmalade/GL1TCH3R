@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { SCENE_NAMES, createSeededRandom, densityControlToScale, generatePresetId } from '../src/engine.js';
+import { SCENE_NAMES, SCENE_PROGRAM_KEYS, createSeededRandom, densityControlToScale, generatePresetId } from '../src/engine.js';
 
 assert.equal(SCENE_NAMES.length, 66, 'le vocabulaire de base doit contenir 66 familles');
+assert.equal(SCENE_PROGRAM_KEYS.length, 12, 'les 12 variantes graphiques doivent pouvoir être préchargées');
+assert.equal(new Set(SCENE_PROGRAM_KEYS).size, 12, 'chaque variante graphique doit être unique');
 
 const first = createSeededRandom('G8-SACRED-GEOMETRY');
 const second = createSeededRandom('G8-SACRED-GEOMETRY');

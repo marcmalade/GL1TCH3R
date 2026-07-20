@@ -14,8 +14,10 @@ const dice = document.querySelector('#dice');
 const sceneLabel = document.querySelector('#scene-label');
 const sourceSheet = document.querySelector('#source-sheet');
 const presetSheet = document.querySelector('#preset-sheet');
+const helpSheet = document.querySelector('#help-sheet');
 const sourceNote = document.querySelector('#source-note');
 const closeSourceButton = document.querySelector('#close-source');
+const closeHelpButton = document.querySelector('#close-help');
 const micButton = document.querySelector('#mic-source');
 const systemButton = document.querySelector('#system-source');
 const fileButton = document.querySelector('#file-source');
@@ -49,8 +51,13 @@ const displayOutputValue = document.querySelector('#display-output-value');
 const creditButton = document.querySelector('#credit-button');
 const settingsTab = document.querySelector('#settings-tab');
 const archiveTab = document.querySelector('#archive-tab');
+const helpTab = document.querySelector('#help-tab');
 const settingsTabAlt = document.querySelector('#settings-tab-alt');
 const archiveTabAlt = document.querySelector('#archive-tab-alt');
+const helpTabAlt = document.querySelector('#help-tab-alt');
+const settingsTabHelp = document.querySelector('#settings-tab-help');
+const archiveTabHelp = document.querySelector('#archive-tab-help');
+const helpTabHelp = document.querySelector('#help-tab-help');
 const midiLearnButton = document.querySelector('#midi-learn');
 const midiChannelInput = document.querySelector('#midi-channel');
 const midiNoteOutput = document.querySelector('#midi-note');
@@ -222,7 +229,7 @@ function showError(message) {
 
 function scheduleControlsHide() {
   clearTimeout(controlsTimer);
-  if (!sourceSheet.hidden || !presetSheet.hidden) return;
+  if (!sourceSheet.hidden || !presetSheet.hidden || !helpSheet.hidden) return;
   controlsTimer = setTimeout(() => {
     sceneLabel.classList.remove('is-visible');
   }, 5000);
@@ -245,6 +252,7 @@ function showSourceSheet(message) {
   clearTimeout(controlsTimer);
   engine?.stop();
   presetSheet.hidden = true;
+  helpSheet.hidden = true;
   syncDiceVisibility();
   if (message) sourceNote.textContent = message;
   sourceSheet.hidden = false;
@@ -332,6 +340,7 @@ function showPresetSheet() {
   clearTimeout(controlsTimer);
   engine.stop();
   sourceSheet.hidden = true;
+  helpSheet.hidden = true;
   currentSeedOutput.value = engine.describe().id;
   presetNote.textContent = tr('library.reproduce');
   renderPresetLibrary();
@@ -340,6 +349,21 @@ function showPresetSheet() {
 
 function hidePresetSheet() {
   presetSheet.hidden = true;
+  engine?.start();
+  revealControls();
+  if (settings.showDice) setTimeout(() => dice.focus({ preventScroll: true }), 280);
+}
+
+function showHelpSheet() {
+  clearTimeout(controlsTimer);
+  engine?.stop();
+  sourceSheet.hidden = true;
+  presetSheet.hidden = true;
+  helpSheet.hidden = false;
+}
+
+function hideHelpSheet() {
+  helpSheet.hidden = true;
   engine?.start();
   revealControls();
   if (settings.showDice) setTimeout(() => dice.focus({ preventScroll: true }), 280);
@@ -400,6 +424,7 @@ function activateCredits() {
   if (!engine) return;
   sourceSheet.hidden = true;
   presetSheet.hidden = true;
+  helpSheet.hidden = true;
   engine.start();
   easterCredit.hidden = false;
   const info = engine.activateEasterEgg();
@@ -612,10 +637,16 @@ demoButton.addEventListener('click', () => {
 });
 closeSourceButton.addEventListener('click', hideSourceSheet);
 closePresetsButton.addEventListener('click', hidePresetSheet);
+closeHelpButton.addEventListener('click', hideHelpSheet);
 settingsTab.addEventListener('click', () => showSourceSheet());
 archiveTab.addEventListener('click', showPresetSheet);
+helpTab.addEventListener('click', showHelpSheet);
 settingsTabAlt.addEventListener('click', () => showSourceSheet());
 archiveTabAlt.addEventListener('click', showPresetSheet);
+helpTabAlt.addEventListener('click', showHelpSheet);
+settingsTabHelp.addEventListener('click', () => showSourceSheet());
+archiveTabHelp.addEventListener('click', showPresetSheet);
+helpTabHelp.addEventListener('click', showHelpSheet);
 creditButton.addEventListener('click', activateCredits);
 savePresetButton.addEventListener('click', () => {
   try {
@@ -810,7 +841,7 @@ canvas.addEventListener('pointerup', () => clearTimeout(canvasPressTimer));
 canvas.addEventListener('pointercancel', () => clearTimeout(canvasPressTimer));
 
 window.addEventListener('keydown', (event) => {
-  if (event.code === 'Space' && sourceSheet.hidden) {
+  if (event.code === 'Space' && sourceSheet.hidden && presetSheet.hidden && helpSheet.hidden) {
     event.preventDefault();
     randomize();
   } else if (event.key.toLowerCase() === 's') {
@@ -818,8 +849,9 @@ window.addEventListener('keydown', (event) => {
   } else if (event.key.toLowerCase() === 'f') {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
     else document.exitFullscreen?.();
-  } else if (event.key === 'Escape' && (!sourceSheet.hidden || !presetSheet.hidden)) {
+  } else if (event.key === 'Escape' && (!sourceSheet.hidden || !presetSheet.hidden || !helpSheet.hidden)) {
     if (!presetSheet.hidden) hidePresetSheet();
+    else if (!helpSheet.hidden) hideHelpSheet();
     else hideSourceSheet();
   }
 });
@@ -837,7 +869,7 @@ document.addEventListener('visibilitychange', () => {
   } else {
     cameraStream?.getVideoTracks().forEach((track) => { track.enabled = true; });
     if (cameraStream) cameraElement.play().catch(() => {});
-    if (sourceSheet.hidden && presetSheet.hidden) engine.start();
+    if (sourceSheet.hidden && presetSheet.hidden && helpSheet.hidden) engine.start();
     refreshDisplayOutput();
   }
 });
@@ -857,7 +889,7 @@ try {
   applySettings();
   persistSettings();
   currentSeedOutput.value = engine.describe().id;
-  if (sourceSheet.hidden && presetSheet.hidden) engine.start();
+  if (sourceSheet.hidden && presetSheet.hidden && helpSheet.hidden) engine.start();
   if (audio.isAndroid || midiMapping.note !== null) midi.start().catch(() => {});
   if (import.meta.env.DEV || location.hostname === 'localhost') {
     window.__GL1TCH3R_TEST__ = { audio, engine, midi, midiMapping };

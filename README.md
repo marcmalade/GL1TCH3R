@@ -2,9 +2,11 @@
 
 Générateur minimal de visuels glitch audio-réactifs, pensé pour la projection plein écran en paysage ou en portrait. Le même cœur WebGL 2 tourne comme PWA sur PC et dans une coque Capacitor sur Android.
 
-## Ce que contient la V16
+## Ce que contient la V17
 
-- Le menu principal possède deux onglets explicites : `RÉGLAGES` pour les entrées et la réponse, `LOAD / SAVE` pour sauvegarder, charger, partager ou importer les seeds.
+- Le menu possède trois onglets explicites : `RÉGLAGES` pour les entrées et la réponse, `LOAD / SAVE` pour les seeds, et `AIDE` pour la langue, le manuel localisé et les crédits. Sur tablette en paysage, l’onglet Réglages tient sans ascenseur vertical.
+- Les entrées sont regroupées par fonction : les trois sources audio sur une ligne, avec le gate directement sous le microphone ; caméra et images/symboles ont la même taille sur une ligne dédiée aux entrées visuelles. Les sliders suivent ensuite le trajet créatif énergie → impacts → présence → densité.
+- Sur les pilotes compatibles, les variantes de shaders secondaires se compilent parallèlement et à la demande : la composition bascule brièvement sur une famille légère au lieu de bloquer l’image. Les autres appareils gardent le chargement historique. Aucune des 66 familles, aucun effet et aucune résolution de projection n’ont été retirés.
 - Le toggle `DÉ À L’ÉCRAN` choisit entre un dé tactile toujours visible et une scène totalement propre pour le MIDI. Lorsque le dé est masqué, un appui long sur le fond rouvre les réglages.
 - Le dé est centré en bas. Une pression change toujours exactement un visuel : les raccourcis cachés 5× et 7× ont été supprimés.
 - Le bouton `CRÉDIT / SEVENTH MOON` lance directement l’easter egg, sans timing secret à mémoriser.
@@ -19,7 +21,7 @@ Générateur minimal de visuels glitch audio-réactifs, pensé pour la projectio
 - Une compression montante douce stabilise le corps des voix et instruments au micro, tandis qu’un chemin parallèle non compressé conserve les attaques, changements de hauteur et transients.
 - Les fichiers audio et le son système ne passent par aucun compresseur : leurs valeurs brutes sont complétées par un expander de crêtes qui extrait les variations d’un master dense sans aplatir son rapport dynamique.
 - Les réglages ont désormais une vraie profondeur : `SENSIBILITÉ`, `IMPACTS` et `VOIX / LEAD` descendent presque jusqu’au silence au minimum et dépassent franchement le point neutre au maximum. `DENSITÉ` couvre une trame clairsemée à très riche (`0.15×` à `1.65×`) et agit aussi sur les overlays et détails secondaires.
-- Interface multilingue mémorisée : français, anglais, allemand, espagnol, chinois, japonais et arabe, avec dates locales, libellés dynamiques et mise en page RTL pour l’arabe.
+- Interface et manuel d’utilisation multilingues mémorisés : français, anglais, allemand, espagnol, chinois, japonais et arabe, avec dates locales, libellés dynamiques et mise en page RTL pour l’arabe.
 - Analyse rapide sur 512 échantillons des basses, médiums, aigus, niveau, transients batterie, présence voix/lead, hauteur spectrale et extrêmes.
 - Sur Android, le microphone passe désormais par une capture native non traitée à petites lectures de 128 échantillons et trames d’analyse toutes les ~14 ms, au lieu du tampon WebRTC/WebView. Le gate adaptatif reste actif, avec une attaque visuelle micro plus directe.
 - Capture Android à faible latence par blocs de 256 échantillons, avec FFT glissante et mises à jour visuelles jusqu’à ~47 Hz.
