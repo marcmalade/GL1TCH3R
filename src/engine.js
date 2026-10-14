@@ -1799,6 +1799,19 @@ export class GlitchEngine {
     this.scenePrograms = new Map([['0', scenePrimary]]);
     this.unavailableSceneVariants = new Set();
     this.parallelShaderCompile = gl.getExtension('KHR_parallel_shader_compile');
+    // Entry-level Android WebViews often omit the parallel compile extension.
+    // Compile the two remaining groups behind the launch screen in that case,
+    // so the first dice press never pays a visible one-second shader stall.
+    if (!this.parallelShaderCompile) {
+      for (const key of SCENE_PROGRAM_KEYS.slice(1)) {
+        try {
+          this.scenePrograms.set(key, createProgram(gl, sceneShaderVariant(Number(key))));
+        } catch (error) {
+          console.warn(`Shader scene ${key} indisponible.`, error);
+          this.unavailableSceneVariants.add(key);
+        }
+      }
+    }
     this.pendingSceneProgram = null;
     this.shaderWarmupQueue = this.parallelShaderCompile ? SCENE_PROGRAM_KEYS.slice(1) : [];
     this.uniformLocations = new WeakMap();

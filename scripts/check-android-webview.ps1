@@ -63,7 +63,19 @@ JSON.stringify({
   readyState: document.readyState,
   href: location.href,
   bodyChildren: document.body?.children.length || 0,
-  diagnostics: Boolean(window.__GL1TCH3R_TEST__?.engine)
+  diagnostics: Boolean(window.__GL1TCH3R_TEST__?.engine),
+  programs: window.__GL1TCH3R_TEST__?.engine
+    ? [...window.__GL1TCH3R_TEST__.engine.scenePrograms.keys()].sort()
+    : [],
+  canvas: window.__GL1TCH3R_TEST__?.engine
+    ? [window.__GL1TCH3R_TEST__.engine.width, window.__GL1TCH3R_TEST__.engine.height]
+    : [],
+  qualityScale: window.__GL1TCH3R_TEST__?.engine?.qualityScale,
+  adaptiveScale: window.__GL1TCH3R_TEST__?.engine?.adaptiveScale,
+  frameIntervalEma: window.__GL1TCH3R_TEST__?.engine
+    ? Number(window.__GL1TCH3R_TEST__.engine.frameIntervalEma.toFixed(2))
+    : null,
+  webglError: window.__GL1TCH3R_TEST__?.engine?.gl?.getError()
 })
 '@
         returnByValue = $true

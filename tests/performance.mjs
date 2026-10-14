@@ -12,6 +12,11 @@ assert.match(engine, /this\.uniformLocations = new WeakMap\(\)/, 'les uniforms W
 assert.match(engine, /this\.adaptiveScale = 0\.88/, 'MAX doit pouvoir s’alléger légèrement sous charge durable');
 assert.match(engine, /this\.adaptiveScale = 1/, 'la pleine résolution doit pouvoir être restaurée');
 assert.doesNotMatch(engine, /#if FIELD_VARIANT|#if SPACE_VARIANT/, 'les petits warps ne doivent plus multiplier les programmes');
+assert.match(
+  engine,
+  /if \(!this\.parallelShaderCompile\)[\s\S]*SCENE_PROGRAM_KEYS\.slice\(1\)/,
+  'les appareils sans compilation parallèle doivent précharger les groupes pendant le lancement'
+);
 assert.match(microphone, /AudioSource\.VOICE_PERFORMANCE/, 'Android 10+ doit utiliser la source conçue pour le temps réel');
 assert.match(microphone, /HANN_WINDOW/, 'la fenêtre FFT micro doit être pré-calculée');
 assert.match(playback, /HANN_WINDOW/, 'la fenêtre FFT système doit être pré-calculée');
