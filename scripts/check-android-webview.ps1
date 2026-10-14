@@ -1,6 +1,7 @@
 param(
     [int]$Port = 9222,
-    [switch]$ProbeOnly
+    [switch]$ProbeOnly,
+    [switch]$ReleaseTest
 )
 
 $ErrorActionPreference = 'Stop'
@@ -54,6 +55,37 @@ function Send-Cdp {
 
 Send-Cdp 'Runtime.enable' | Out-Null
 Send-Cdp 'Log.enable' | Out-Null
+
+if ($ReleaseTest) {
+    $releaseCheck = Send-Cdp 'Runtime.evaluate' @{
+        expression = @'
+(() => {
+  const app = window.__GL1TCH3R_TEST__;
+  const slider = document.querySelector('#release');
+  const output = document.querySelector('#release-value');
+  if (!app?.audio || !slider || !output) throw new Error('Contrôle Release indisponible.');
+  const samples = [40, 160, 800].map((value) => {
+    slider.value = String(value);
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    const saved = JSON.parse(localStorage.getItem('gl1tch3r-settings') || '{}');
+    return {
+      requested: value,
+      audioReleaseMs: app.audio.releaseMs,
+      output: output.value,
+      persisted: saved.releaseMs
+    };
+  });
+  slider.value = '160';
+  slider.dispatchEvent(new Event('input', { bubbles: true }));
+  return JSON.stringify({ samples, restored: app.audio.releaseMs });
+})()
+'@
+        returnByValue = $true
+    }
+    $releaseCheck.result.value
+    $socket.Dispose()
+    exit 0
+}
 
 if ($ProbeOnly) {
     $probe = Send-Cdp 'Runtime.evaluate' @{

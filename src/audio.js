@@ -29,6 +29,13 @@ export function frequencyToPitchControl(frequency, minimum = 50, maximum = 10000
   return clamp(Math.log(safeFrequency / minimum) / Math.log(maximum / minimum));
 }
 
+export function releaseCoefficient(milliseconds, frameMilliseconds = 1000 / 60) {
+  const duration = clamp(Number(milliseconds) || 160, 40, 800);
+  const frame = clamp(Number(frameMilliseconds) || (1000 / 60), 1, 50);
+  // `duration` is the perceptual time to reach 2% of the starting value.
+  return clamp(1 - Math.pow(0.02, frame / duration), 0.01, 1);
+}
+
 export class AudioEngine {
   constructor(audioElement) {
     this.audioElement = audioElement;
@@ -59,6 +66,7 @@ export class AudioEngine {
     this.analysisSampleRate = 48000;
     this.sensitivity = 2.2;
     this.microphoneGateDb = -50;
+    this.releaseMs = 160;
     this.transientBoost = 1.9;
     this.leadBoost = 1.5;
     this.nativeLevel = 0;
@@ -115,6 +123,11 @@ export class AudioEngine {
   setMicrophoneGate(value) {
     const numeric = Number(value);
     this.microphoneGateDb = clamp(Number.isFinite(numeric) ? numeric : -50, -72, -24);
+  }
+
+  setRelease(value) {
+    const numeric = Number(value);
+    this.releaseMs = clamp(Number.isFinite(numeric) ? numeric : 160, 40, 800);
   }
 
   setResponse({ transient, lead } = {}) {
@@ -488,7 +501,8 @@ export class AudioEngine {
       const aboveCloseThreshold = this.micGate > 0.08 && rms > gateFloor * 0.72;
       if (targetGate > 0.12 || aboveCloseThreshold) {
         const strength = smoothstep(gateFloor, gateFloor + gateWidth * 1.6, rms);
-        this.micGateHoldFrames = Math.round(14 + this.micLevelStability * 26 + strength * 10);
+        const holdShape = 0.5 + this.micLevelStability * 0.7 + strength * 0.3;
+        this.micGateHoldFrames = Math.round(4 + (this.releaseMs / 28) * holdShape);
       } else if (this.micGateHoldFrames > 0) {
         this.micGateHoldFrames -= 1;
       }
@@ -497,7 +511,12 @@ export class AudioEngine {
         ? Math.max(targetGate, 0.72 + this.micLevelStability * 0.2)
         : targetGate;
       const silenceDepth = clamp((gateFloor - rms) / Math.max(gateFloor, 0.00001));
-      const dynamicRelease = 0.025 + silenceDepth * 0.12 + (1 - this.micLevelStability) * 0.035;
+      const releaseDuration = this.releaseMs * (0.78 + this.micLevelStability * 0.42);
+      const dynamicRelease = clamp(
+        releaseCoefficient(releaseDuration, 14) * (1 + silenceDepth * 0.7),
+        0.02,
+        0.94
+      );
       const gateSpeed = heldGate > this.micGate ? 0.96 : dynamicRelease;
       this.micGate += (heldGate - this.micGate) * gateSpeed;
     }
@@ -520,9 +539,10 @@ export class AudioEngine {
     const compressedIntensity = clamp(Math.pow(linearIntensity, 0.48) * 1.1 * sensitivityGain);
     if (detectChange) {
       const sustainTarget = compressedIntensity * gate;
-      const sustainRelease = this.micGateHoldFrames > 0
-        ? 0.025 + (1 - this.micLevelStability) * 0.025
-        : 0.14;
+      const sustainRelease = releaseCoefficient(
+        this.releaseMs * (this.micGateHoldFrames > 0 ? 1.25 : 0.72),
+        14
+      );
       const sustainSpeed = sustainTarget > this.micSustain ? 0.72 : sustainRelease;
       this.micSustain += (sustainTarget - this.micSustain) * sustainSpeed;
     }
@@ -657,9 +677,12 @@ export class AudioEngine {
     const attack = mic
       ? [0.94, 0.94, 0.95, 0.91, 1, 0.97, 0.9, 1]
       : [0.82, 0.8, 0.84, 0.76, 0.98, 0.88, 0.74, 0.96];
-    const release = mic
-      ? [0.38, 0.38, 0.42, 0.31, 0.55, 0.4, 0.34, 0.5]
-      : [0.25, 0.22, 0.26, 0.18, 0.32, 0.24, 0.2, 0.28];
+    const releaseDurations = mic
+      ? [0.82, 0.82, 0.7, 1, 0.45, 0.76, 1.08, 0.5]
+      : [1.08, 1.2, 1, 1.3, 0.56, 1.08, 1.38, 0.66];
+    const release = releaseDurations.map((durationScale) => (
+      releaseCoefficient(this.releaseMs * durationScale)
+    ));
     for (let i = 0; i < this.smoothed.length; i += 1) {
       const speed = target[i] > this.smoothed[i] ? attack[i] : release[i];
       this.smoothed[i] += (target[i] - this.smoothed[i]) * speed;

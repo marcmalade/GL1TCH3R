@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { AudioEngine, controlResponseGain, frequencyToPitchControl } from '../src/audio.js';
+import {
+  AudioEngine,
+  controlResponseGain,
+  frequencyToPitchControl,
+  releaseCoefficient
+} from '../src/audio.js';
 
 function createEngine(mode) {
   const audioElement = { pause() {}, play() { return Promise.resolve(); } };
@@ -8,6 +13,7 @@ function createEngine(mode) {
   engine.mode = mode;
   engine.setSensitivity(2.2);
   engine.setMicrophoneGate(-50);
+  engine.setRelease(160);
   engine.setResponse({ transient: 1.9, lead: 1.5 });
   return engine;
 }
@@ -22,6 +28,8 @@ assert.equal(frequencyToPitchControl(10000), 1, '10 kHz doit être la fin de la 
 assert.ok(controlResponseGain(0.5, 0.5, 2.2, 3, 0.08, 1.8) < 0.1);
 assert.equal(controlResponseGain(2.2, 0.5, 2.2, 3, 0.08, 1.8), 1);
 assert.ok(controlResponseGain(3, 0.5, 2.2, 3, 0.08, 1.8) > 1.7);
+assert.ok(releaseCoefficient(40) > releaseCoefficient(800) * 10,
+  'un release court doit revenir au repos beaucoup plus vite');
 
 const sweep = createEngine('microphone');
 const sweepControls = [50, 100, 250, 1000, 4000, 10000].map((frequency) => {
@@ -62,15 +70,33 @@ spectrum(heldTone, [[2, 12, 62], [12, 38, 48]]);
 for (let i = 0; i < 24; i += 1) heldTone.analyseMicrophone(0.008, true);
 const stableTone = heldTone.analyseMicrophone(0.008, true);
 assert.ok(stableTone[3] > 0.45, `une note tenue doit garder un corps stable: ${stableTone[3]}`);
-for (let i = 0; i < 16; i += 1) {
+for (let i = 0; i < 4; i += 1) {
   spectrum(heldTone, [[2, 12, 2], [12, 38, 2]]);
   heldTone.analyseMicrophone(0.0004, true);
 }
 const heldRelease = heldTone.analyseMicrophone(0.0004, true);
-assert.ok(heldRelease[3] > 0.05, `le hold doit éviter une coupure abrupte: ${heldRelease[3]}`);
-for (let i = 0; i < 120; i += 1) heldTone.analyseMicrophone(0.0001, true);
+assert.ok(heldRelease[3] > 0.08, `le hold doit éviter une coupure abrupte: ${heldRelease[3]}`);
+for (let i = 0; i < 40; i += 1) heldTone.analyseMicrophone(0.0001, true);
 const releasedTone = heldTone.analyseMicrophone(0.0001, true);
 assert.ok(releasedTone.every((value) => value === 0), 'le release dynamique doit finalement refermer le silence');
+
+function microphoneTail(releaseMs) {
+  const engine = createEngine('microphone');
+  engine.setRelease(releaseMs);
+  spectrum(engine, [[2, 12, 62], [12, 38, 48]]);
+  for (let i = 0; i < 24; i += 1) engine.analyseMicrophone(0.008, true);
+  let result;
+  for (let i = 0; i < 12; i += 1) {
+    spectrum(engine, [[2, 12, 2], [12, 38, 2]]);
+    result = engine.analyseMicrophone(0.0001, true);
+  }
+  return result;
+}
+
+const fastTail = microphoneTail(40);
+const slowTail = microphoneTail(800);
+assert.equal(fastTail[3], 0, 'le release minimal doit couper franchement le silence');
+assert.ok(slowTail[3] > 0.15, `le release long doit conserver une traîne visible: ${slowTail[3]}`);
 
 for (let i = 0; i < 4; i += 1) {
   spectrum(mic, [[1, 7, 80], [7, 24, 58], [24, 55, 34]]);
@@ -125,6 +151,7 @@ console.log('Audio profiles OK', {
   micGate: micSilence[3],
   adjustableGate: [Number(openGate[3].toFixed(3)), closedGate[3]],
   heldTone: [Number(stableTone[3].toFixed(3)), Number(heldRelease[3].toFixed(3)), releasedTone[3]],
+  releaseTail: [fastTail[3], Number(slowTail[3].toFixed(3))],
   micPitchJump: Number(highVoice[7].toFixed(3)),
   musicBed: Number(denseBed[3].toFixed(3)),
   musicPeak: Number(musicPeak[4].toFixed(3))

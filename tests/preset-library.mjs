@@ -11,6 +11,7 @@ const library = new PresetLibrary();
 const settings = {
   sensitivity: 2.4,
   micGateDb: -46,
+  releaseMs: 180,
   transient: 2.1,
   lead: 1.7,
   density: 0.66,
@@ -35,6 +36,7 @@ assert.equal(library.list().length, 1);
 assert.deepEqual(record.engine.math, engine.math);
 assert.equal(record.settings.colors, true);
 assert.equal(record.settings.micGateDb, -46);
+assert.equal(record.settings.releaseMs, 180);
 assert.equal(record.inputSnapshot, inputSnapshot);
 
 const serialized = library.serialize(record);

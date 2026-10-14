@@ -32,6 +32,8 @@ const audioElement = document.querySelector('#playback');
 const cameraElement = document.querySelector('#camera-feed');
 const sensitivityInput = document.querySelector('#sensitivity');
 const sensitivityValue = document.querySelector('#sensitivity-value');
+const releaseInput = document.querySelector('#release');
+const releaseValue = document.querySelector('#release-value');
 const micGateInput = document.querySelector('#mic-gate');
 const micGateValue = document.querySelector('#mic-gate-value');
 const transientInput = document.querySelector('#transient');
@@ -76,9 +78,10 @@ const easterCredit = document.querySelector('#easter-credit');
 const errorBox = document.querySelector('#error');
 
 const DEFAULT_SETTINGS = {
-  responseVersion: 10,
+  responseVersion: 11,
   sensitivity: 2.2,
   micGateDb: -50,
+  releaseMs: 160,
   transient: 1.9,
   lead: 1.5,
   density: 0.75,
@@ -184,6 +187,7 @@ function applySettings() {
   applyLanguage();
   audio.setSensitivity(settings.sensitivity);
   audio.setMicrophoneGate(settings.micGateDb);
+  audio.setRelease(settings.releaseMs);
   audio.setResponse({ transient: settings.transient, lead: settings.lead });
   engine?.setOptions({
     density: settings.density,
@@ -192,6 +196,8 @@ function applySettings() {
   });
   sensitivityInput.value = settings.sensitivity;
   sensitivityValue.value = `${Number(settings.sensitivity).toFixed(1)}×`;
+  releaseInput.value = settings.releaseMs;
+  releaseValue.value = `${Math.round(Number(settings.releaseMs))} ms`;
   micGateInput.value = settings.micGateDb;
   micGateValue.value = `${Math.round(Number(settings.micGateDb))} dB`;
   transientInput.value = settings.transient;
@@ -371,7 +377,7 @@ function hideHelpSheet() {
 
 async function loadPresetRecord(record) {
   const presetSettings = record.settings || {};
-  ['sensitivity', 'micGateDb', 'transient', 'lead', 'density', 'resolution', 'colors'].forEach((key) => {
+  ['sensitivity', 'micGateDb', 'releaseMs', 'transient', 'lead', 'density', 'resolution', 'colors'].forEach((key) => {
     if (presetSettings[key] !== undefined) settings[key] = presetSettings[key];
   });
   applySettings();
@@ -690,6 +696,13 @@ sensitivityInput.addEventListener('input', () => {
   settings.sensitivity = Number(sensitivityInput.value);
   sensitivityValue.value = `${settings.sensitivity.toFixed(1)}×`;
   audio.setSensitivity(settings.sensitivity);
+  persistSettings();
+});
+
+releaseInput.addEventListener('input', () => {
+  settings.releaseMs = Number(releaseInput.value);
+  releaseValue.value = `${Math.round(settings.releaseMs)} ms`;
+  audio.setRelease(settings.releaseMs);
   persistSettings();
 });
 

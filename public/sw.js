@@ -1,4 +1,4 @@
-const CACHE = 'gl1tch3r-v18';
+const CACHE = 'gl1tch3r-v19';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/logo.png', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

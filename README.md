@@ -2,7 +2,7 @@
 
 Générateur minimal de visuels glitch audio-réactifs, pensé pour la projection plein écran en paysage ou en portrait. Le même cœur WebGL 2 tourne comme PWA sur PC et dans une coque Capacitor sur Android.
 
-## Ce que contient la V18
+## Ce que contient la V19
 
 - Le premier chargement des familles lourdes est nettement raccourci sur les tablettes modestes : les 66 modèles gardent l’intégralité de leurs champs et espaces, mais ceux-ci sont maintenant regroupés en trois programmes WebGL au lieu de douze. Sur les GPU compatibles, les deux groupes secondaires sont préchauffés en parallèle pendant le rendu ; sur les appareils sans cette fonction, ils sont précompilés derrière l’écran de lancement pour garder le dé instantané.
 - Les emplacements d’uniforms WebGL sont mémorisés au premier usage au lieu d’être recherchés à chaque frame. En mode `MAXIMALE`, une cadence durablement inférieure à 43 i/s active automatiquement un allègement discret de 12 % ; la pleine définition revient après plusieurs secondes fluides. Le mode `ÉQUILIBRÉE` reste un choix fixe et prévisible.
@@ -41,7 +41,8 @@ Générateur minimal de visuels glitch audio-réactifs, pensé pour la projectio
 - Import de 1 à 8 images ou symboles, convertis localement en niveaux de gris continus sans recadrage destructif. Tant que la banque est chargée, chaque seed la traite comme une matière majeure : image centrale, mosaïque miroir, kaléidoscope, contour déformé, fondu séquentiel ou superposition de deux images. Le motif par défaut est une interférence procédurale neutre, jamais le logo.
 - Sortie projection : le bouton `ÉCRAN / PROJECTEUR` ouvre la diffusion Android et signale les écrans de présentation détectés. La Lenovo Tab M9 prend en charge Wi-Fi Display mais son USB-C 2.0 ne fournit pas de sortie vidéo; sur PC, le plein écran fonctionne avec un câble, le mirroring ou un bureau étendu. L’écran reste allumé pendant la performance.
 - MIDI Learn du dé avec mémorisation du canal et de la note, via Web MIDI sur PC et MIDI natif sur Android.
-- Réglages persistants de langue, sensibilité globale, gate micro, impacts, voix/lead, densité, résolution, couleurs et MIDI map. Le gate est également conservé dans chaque preset sauvegardé.
+- Réglages persistants de langue, sensibilité globale, gate micro, release visuel, impacts, voix/lead, densité, résolution, couleurs et MIDI map. Le gate et le release sont également conservés dans chaque preset sauvegardé.
+- Le slider `RELEASE` règle de 40 à 800 ms le retour des mouvements et lumières vers le repos pour toutes les sources. Sa valeur par défaut courte (160 ms) garde les coupures musicales nettes ; le gate micro adapte aussi son hold à ce réglage sans couper une note réellement tenue.
 - Le dé génère une nouvelle combinaison et reste affiché en mode tactile; son toggle permet de l’effacer entièrement pour une performance MIDI. L’ID éphémère disparaît après 5 secondes. Aucun titre de preset n’est exposé.
 - Easter egg génératif : chaque pression sur `SEVENTH MOON` crée un nouveau seed et redistribue selon une trame heptagonale le logo-sigil irradiant, le 7, la lune, le Cancer, le nombre 39, le pentacle et la signature « made with love by Arthur Lombard · 07/2026 ».
 - En mode microphone, une hauteur dominante logarithmique de 50 Hz à 10 kHz pilote explicitement, selon le seed, la forme et le zoom, la distorsion du feedback ou la couleur/iridescence. La dynamique conserve séparément son rôle de vélocité et d’impact.

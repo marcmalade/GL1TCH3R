@@ -11,7 +11,7 @@ for (const id of [
   'settings-tab', 'archive-tab', 'help-tab',
   'settings-tab-alt', 'archive-tab-alt', 'help-tab-alt',
   'settings-tab-help', 'archive-tab-help', 'help-tab-help',
-  'mic-gate', 'language', 'dice-toggle', 'credit-button', 'display-output'
+  'mic-gate', 'release', 'language', 'dice-toggle', 'credit-button', 'display-output'
 ]) {
   assert.match(html, new RegExp(`id="${id}"`));
 }
@@ -20,7 +20,9 @@ assert.match(main, /function rollDice\(\)\s*{\s*randomize\(\);\s*}/);
 assert.match(main, /creditButton\.addEventListener\('click', activateCredits\)/);
 assert.match(main, /showDice: true/);
 assert.match(main, /micGateDb: -50/);
+assert.match(main, /releaseMs: 160/);
 assert.match(main, /audio\.setMicrophoneGate\(settings\.micGateDb\)/);
+assert.match(main, /audio\.setRelease\(settings\.releaseMs\)/);
 assert.match(main, /applyStaticTranslations\(document, meta\.code\)/);
 assert.match(main, /DisplayOutput\.openSettings\(\)/);
 assert.match(main.replace(/\s/g, ''), /sourceSheet\.hidden&&presetSheet\.hidden&&helpSheet\.hidden/);
@@ -28,4 +30,4 @@ assert.match(style, /\.visual-actions\s*{[\s\S]*?grid-template-columns:\s*repeat
 assert.match(style, /\.settings-sheet\s*{[\s\S]*?overflow-y:\s*hidden/);
 assert.match(style, /\.dice\s*{[\s\S]*?left: 50%;[\s\S]*?transform: translateX\(-50%\);/);
 
-console.log('Settings interface OK', { tabs: 3, languages: 7, micGate: true, visualInputsAligned: true, tutorial: true, diceToggle: true, displayOutput: true, explicitCredits: true, hiddenTapSequences: false });
+console.log('Settings interface OK', { tabs: 3, languages: 7, micGate: true, release: true, visualInputsAligned: true, tutorial: true, diceToggle: true, displayOutput: true, explicitCredits: true, hiddenTapSequences: false });
