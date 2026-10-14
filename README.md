@@ -2,7 +2,13 @@
 
 Générateur minimal de visuels glitch audio-réactifs, pensé pour la projection plein écran en paysage ou en portrait. Le même cœur WebGL 2 tourne comme PWA sur PC et dans une coque Capacitor sur Android.
 
-## Ce que contient la V17
+## Ce que contient la V18
+
+- Le premier chargement des familles lourdes est nettement raccourci sur les tablettes modestes : les 66 modèles gardent l’intégralité de leurs champs et espaces, mais ceux-ci sont maintenant regroupés en trois programmes WebGL au lieu de douze. Sur les GPU compatibles, les deux groupes secondaires sont préchauffés en parallèle pendant le rendu.
+- Les emplacements d’uniforms WebGL sont mémorisés au premier usage au lieu d’être recherchés à chaque frame. En mode `MAXIMALE`, une cadence durablement inférieure à 43 i/s active automatiquement un allègement discret de 12 % ; la pleine définition revient après plusieurs secondes fluides. Le mode `ÉQUILIBRÉE` reste un choix fixe et prévisible.
+- Sur Android 10+, le microphone utilise la source native `VOICE_PERFORMANCE`, prévue par Android pour le traitement en temps réel et un couplage minimal avec la lecture. Les fenêtres FFT sont pré-calculées et les buffers de calcul réutilisés pour réduire les allocations, les pauses mémoire et la charge du thread audio, sans compresser les fichiers ni le son système.
+- La perte rare du contexte WebGL (changement d’écran, projection ou pression mémoire Android) est détectée ; le moteur se recharge proprement lors de sa restauration au lieu de rester sur un écran noir.
+- Dépendances d’exécution alignées sur Capacitor 7.6.8 et Vite 7.3.6, avec une suite de tests de non-régression dédiée aux performances.
 
 - Le menu possède trois onglets explicites : `RÉGLAGES` pour les entrées et la réponse, `LOAD / SAVE` pour les seeds, et `AIDE` pour la langue, le manuel localisé et les crédits. Sur tablette en paysage, l’onglet Réglages tient sans ascenseur vertical.
 - Les entrées sont regroupées par fonction : les trois sources audio sur une ligne, avec le gate directement sous le microphone ; caméra et images/symboles ont la même taille sur une ligne dédiée aux entrées visuelles. Les sliders suivent ensuite le trajet créatif énergie → impacts → présence → densité.

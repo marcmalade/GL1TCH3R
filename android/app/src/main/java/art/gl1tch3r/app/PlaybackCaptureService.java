@@ -38,6 +38,7 @@ public class PlaybackCaptureService extends Service {
     private static final int NOTIFICATION_ID = 31;
     private static final int SAMPLE_RATE = 48000;
     private static final int FFT_SIZE = 512;
+    private static final double[] HANN_WINDOW = createHannWindow();
     private static WeakReference<Listener> listener = new WeakReference<>(null);
 
     public interface Listener {
@@ -172,12 +173,17 @@ public class PlaybackCaptureService extends Service {
         short[] readBuffer = new short[256];
         short[] analysisWindow = new short[FFT_SIZE];
         short[] frame = new short[FFT_SIZE];
+        int[] waveform = new int[FFT_SIZE / 2];
+        int[] spectrum = new int[FFT_SIZE / 2];
+        double[] real = new double[FFT_SIZE];
+        double[] imaginary = new double[FFT_SIZE];
+        AudioRecord recorder = audioRecord;
         int writeIndex = 0;
         int samplesAvailable = 0;
         long lastFrameAt = 0L;
 
-        while (capturing && audioRecord != null) {
-            int count = audioRecord.read(readBuffer, 0, readBuffer.length, AudioRecord.READ_BLOCKING);
+        while (capturing && recorder != null) {
+            int count = recorder.read(readBuffer, 0, readBuffer.length, AudioRecord.READ_BLOCKING);
             if (count <= 0) continue;
 
             for (int i = 0; i < count; i++) {
@@ -192,31 +198,34 @@ public class PlaybackCaptureService extends Service {
                 frame[i] = analysisWindow[(writeIndex + i) % FFT_SIZE];
             }
             lastFrameAt = now;
-            emitFrame(frame, FFT_SIZE);
+            emitFrame(frame, FFT_SIZE, waveform, spectrum, real, imaginary);
         }
     }
 
-    private void emitFrame(short[] buffer, int count) {
-        int[] waveform = new int[256];
+    private void emitFrame(
+        short[] buffer,
+        int count,
+        int[] waveform,
+        int[] spectrum,
+        double[] real,
+        double[] imaginary
+    ) {
         int offset = Math.max(0, count - FFT_SIZE);
         for (int i = 0; i < waveform.length; i++) {
             int sampleIndex = Math.min(count - 1, offset + i * 2);
             waveform[i] = clamp(Math.round(128f + buffer[sampleIndex] / 256f), 0, 255);
         }
 
-        double[] real = new double[FFT_SIZE];
-        double[] imaginary = new double[FFT_SIZE];
         double sumSquares = 0.0;
         for (int i = 0; i < FFT_SIZE; i++) {
             int sampleIndex = Math.min(count - 1, offset + i);
             double sample = buffer[sampleIndex] / 32768.0;
-            double window = 0.5 - 0.5 * Math.cos(2.0 * Math.PI * i / (FFT_SIZE - 1));
-            real[i] = sample * window;
+            real[i] = sample * HANN_WINDOW[i];
+            imaginary[i] = 0.0;
             sumSquares += sample * sample;
         }
         fft(real, imaginary);
 
-        int[] spectrum = new int[256];
         for (int i = 0; i < spectrum.length; i++) {
             double magnitude = Math.hypot(real[i], imaginary[i]) / (FFT_SIZE * 0.5);
             double decibels = 20.0 * Math.log10(Math.max(1e-8, magnitude));
@@ -226,6 +235,14 @@ public class PlaybackCaptureService extends Service {
 
         Listener current = listener.get();
         if (current != null) current.onAudioFrame(spectrum, waveform, level);
+    }
+
+    private static double[] createHannWindow() {
+        double[] window = new double[FFT_SIZE];
+        for (int i = 0; i < FFT_SIZE; i++) {
+            window[i] = 0.5 - 0.5 * Math.cos(2.0 * Math.PI * i / (FFT_SIZE - 1));
+        }
+        return window;
     }
 
     private static void fft(double[] real, double[] imaginary) {

@@ -77,11 +77,13 @@ public class PlaybackCapturePlugin extends Plugin implements PlaybackCaptureServ
     public void onAudioFrame(int[] spectrum, int[] waveform, float level) {
         Activity activity = getActivity();
         if (activity == null) return;
+        // Materialise the payload on the capture thread so the service can
+        // safely reuse its FFT buffers while the bridge dispatch is queued.
+        JSObject data = new JSObject();
+        data.put("spectrum", JSArray.from(spectrum));
+        data.put("waveform", JSArray.from(waveform));
+        data.put("level", level);
         activity.runOnUiThread(() -> {
-            JSObject data = new JSObject();
-            data.put("spectrum", JSArray.from(spectrum));
-            data.put("waveform", JSArray.from(waveform));
-            data.put("level", level);
             notifyListeners("audioFrame", data);
         });
     }

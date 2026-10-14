@@ -84,11 +84,11 @@ const SAFE_SPACE_MODES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 
 const SAFE_FEEDBACK_FX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15];
 const SAFE_POST_FX = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 22, 23, 24];
 const TEAR_POST_FX = [8, 13, 20, 21];
-const SCENE_PROGRAM_KEYS = Array.from({ length: 3 }, (_, scene) => (
-  Array.from({ length: 2 }, (_, field) => (
-    Array.from({ length: 2 }, (_, space) => `${scene}:${field}:${space}`)
-  )).flat()
-)).flat();
+// The 66 scene families are split into three programs. Field and space warps
+// are deliberately kept as uniform branches: they are compact, while making
+// them compile-time variants multiplied first-use shader stalls by four on
+// entry-level Android GPUs.
+const SCENE_PROGRAM_KEYS = Array.from({ length: 3 }, (_, scene) => String(scene));
 
 export function densityControlToScale(value) {
   const safe = Math.max(0.15, Math.min(1.65, Number(value) || 0.75));
@@ -1017,7 +1017,6 @@ float scene(vec2 p, vec2 uv) {
 
 vec2 fieldWarp(vec2 p, vec2 uv) {
   float drive = max(uAudio.w, max(uAudio.x * 0.78, uAudio.y * 0.62));
-#if FIELD_VARIANT == 0
   if (uFieldMode == 1) {
     p = rotate2d((0.18 + uAudio.x * 1.3) / (0.28 + length(p))) * p;
   } else if (uFieldMode == 2) {
@@ -1059,9 +1058,7 @@ vec2 fieldWarp(vec2 p, vec2 uv) {
     p.x *= z;
   } else if (uFieldMode == 15) {
     p = abs(p) - vec2(0.46 + uAudio.x * 0.12, 0.34 + uAudio.y * 0.1);
-  }
-#else
-  if (uFieldMode == 16) {
+  } else if (uFieldMode == 16) {
     float radius = max(length(p), 0.075);
     p *= mix(1.0, (0.34 + uMath.x * 0.28) / (radius * radius), 0.16 + drive * 0.28);
   } else if (uFieldMode == 17) {
@@ -1096,13 +1093,11 @@ vec2 fieldWarp(vec2 p, vec2 uv) {
     angle = floor(angle / (2.0 * PI) * sectors + 0.5) / sectors * 2.0 * PI;
     p = vec2(cos(angle), sin(angle)) * mix(radius, floor(radius * 12.0 + 0.5) / 12.0, 0.22 + drive * 0.3);
   }
-#endif
   return p;
 }
 
 vec2 spaceWarp(vec2 p) {
   float drive = max(uAudio.w, uLead * 0.55);
-#if SPACE_VARIANT == 0
   if (uSpaceMode == 1) p.x = abs(p.x);
   else if (uSpaceMode == 2) p = abs(p);
   else if (uSpaceMode == 3) p = fract((p + 1.5) * (1.0 + floor(uDensity * 1.5))) - 0.5;
@@ -1119,8 +1114,7 @@ vec2 spaceWarp(vec2 p) {
   else if (uSpaceMode == 14) p.x += (hash11(floor(p.y * 32.0) + floor(uTime * 23.0) + uSeed) - 0.5)
     * uTear * step(0.62, uTransient) * uTransient * 0.22;
   else if (uSpaceMode == 15) p = vec2(p.x / max(0.2, abs(p.y) + 0.35), sign(p.y) * log(1.0 + abs(p.y) * 2.0));
-#else
-  if (uSpaceMode == 16) {
+  else if (uSpaceMode == 16) {
     float radius = length(p);
     float angle = atan(p.y, p.x) + radius * 2.39996323;
     p = vec2(cos(angle), sin(angle)) * radius;
@@ -1136,7 +1130,6 @@ vec2 spaceWarp(vec2 p) {
     float b = p.y * 2.0 + sin(p.x * 2.41421356);
     p += vec2(sin(a * PI), cos(b * PI)) * (0.025 + drive * 0.055);
   }
-#endif
   return p;
 }
 
@@ -1556,11 +1549,10 @@ function beginParallelProgram(gl, fragmentSource) {
   return program;
 }
 
-function sceneShaderVariant(sceneVariant, fieldVariant = 0, spaceVariant = 0) {
+function sceneShaderVariant(sceneVariant) {
   return SCENE_SHADER.replace(
     '#version 300 es',
     `#version 300 es\n#define SCENE_VARIANT ${sceneVariant}`
-      + `\n#define FIELD_VARIANT ${fieldVariant}\n#define SPACE_VARIANT ${spaceVariant}`
   );
 }
 
@@ -1797,17 +1789,19 @@ export class GlitchEngine {
     if (!this.gl) throw new Error('WebGL 2 est nécessaire pour lancer GL1TCH3R.');
 
     const gl = this.gl;
-    const scenePrimary = createProgram(gl, sceneShaderVariant(0, 0, 0));
+    const scenePrimary = createProgram(gl, sceneShaderVariant(0));
     const feedback = createProgram(gl, FEEDBACK_SHADER);
     const post = createProgram(gl, POST_SHADER);
     this.programs = {
       feedback,
       post
     };
-    this.scenePrograms = new Map([['0:0:0', scenePrimary]]);
+    this.scenePrograms = new Map([['0', scenePrimary]]);
     this.unavailableSceneVariants = new Set();
     this.parallelShaderCompile = gl.getExtension('KHR_parallel_shader_compile');
     this.pendingSceneProgram = null;
+    this.shaderWarmupQueue = this.parallelShaderCompile ? SCENE_PROGRAM_KEYS.slice(1) : [];
+    this.uniformLocations = new WeakMap();
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
     this.frequencyTexture = createAudioTexture(gl, audio.frequencyData);
@@ -1843,6 +1837,10 @@ export class GlitchEngine {
     this.densityControl = 0.75;
     this.densityScale = densityControlToScale(this.densityControl);
     this.qualityScale = 1;
+    this.adaptiveScale = 1;
+    this.frameIntervalEma = 16.7;
+    this.slowFrameScore = 0;
+    this.fastFrameScore = 0;
     this.colorsEnabled = false;
     this.easterEgg = false;
     this.maximumTargetSize = Math.min(
@@ -1855,7 +1853,13 @@ export class GlitchEngine {
   }
 
   uniform(program, name) {
-    return this.gl.getUniformLocation(program, name);
+    let locations = this.uniformLocations.get(program);
+    if (!locations) {
+      locations = new Map();
+      this.uniformLocations.set(program, locations);
+    }
+    if (!locations.has(name)) locations.set(name, this.gl.getUniformLocation(program, name));
+    return locations.get(name);
   }
 
   finishPendingSceneProgram() {
@@ -1872,6 +1876,19 @@ export class GlitchEngine {
       return;
     }
     this.scenePrograms.set(pending.key, pending.program);
+    this.shaderWarmupQueue = this.shaderWarmupQueue.filter((key) => key !== pending.key);
+  }
+
+  warmScenePrograms() {
+    if (!this.parallelShaderCompile || this.pendingSceneProgram) return;
+    const key = this.shaderWarmupQueue.find((candidate) => (
+      !this.scenePrograms.has(candidate) && !this.unavailableSceneVariants.has(candidate)
+    ));
+    if (key === undefined) return;
+    this.pendingSceneProgram = {
+      key,
+      program: beginParallelProgram(this.gl, sceneShaderVariant(Number(key)))
+    };
   }
 
   ensureSceneProgram(programKey) {
@@ -1881,21 +1898,16 @@ export class GlitchEngine {
       this.finishPendingSceneProgram();
       if (this.scenePrograms.has(programKey)) return true;
       if (this.pendingSceneProgram) return false;
-      const [sceneVariant, fieldVariant, spaceVariant] = programKey.split(':').map(Number);
       this.pendingSceneProgram = {
         key: programKey,
-        program: beginParallelProgram(
-          this.gl,
-          sceneShaderVariant(sceneVariant, fieldVariant, spaceVariant)
-        )
+        program: beginParallelProgram(this.gl, sceneShaderVariant(Number(programKey)))
       };
       return false;
     }
-    const [sceneVariant, fieldVariant, spaceVariant] = programKey.split(':').map(Number);
     try {
       this.scenePrograms.set(
         programKey,
-        createProgram(this.gl, sceneShaderVariant(sceneVariant, fieldVariant, spaceVariant))
+        createProgram(this.gl, sceneShaderVariant(Number(programKey)))
       );
       return true;
     } catch (error) {
@@ -2124,6 +2136,9 @@ export class GlitchEngine {
     }
     if (quality !== undefined) {
       this.qualityScale = quality === 'balanced' ? 0.72 : 1;
+      this.adaptiveScale = 1;
+      this.slowFrameScore = 0;
+      this.fastFrameScore = 0;
       this.width = 0;
       this.height = 0;
     }
@@ -2267,7 +2282,10 @@ export class GlitchEngine {
   }
 
   resize() {
-    const dpr = Math.max(0.5, (window.devicePixelRatio || 1) * this.qualityScale);
+    const dpr = Math.max(
+      0.5,
+      (window.devicePixelRatio || 1) * this.qualityScale * this.adaptiveScale
+    );
     let width = Math.max(2, Math.floor(this.canvas.clientWidth * dpr));
     let height = Math.max(2, Math.floor(this.canvas.clientHeight * dpr));
     const hardwareScale = Math.min(1, this.maximumTargetSize / width, this.maximumTargetSize / height);
@@ -2286,6 +2304,38 @@ export class GlitchEngine {
     this.historyIndex = 0;
     this.clearHistory();
     this.silentRendered = false;
+  }
+
+  trackFrameCadence(frameMilliseconds) {
+    if (this.qualityScale < 0.99 || frameMilliseconds <= 0 || frameMilliseconds > 120) return;
+    this.frameIntervalEma += (frameMilliseconds - this.frameIntervalEma) * 0.055;
+    if (this.frameIntervalEma > 23.5) {
+      this.slowFrameScore = Math.min(90, this.slowFrameScore + 1);
+      this.fastFrameScore = Math.max(0, this.fastFrameScore - 3);
+    } else if (this.frameIntervalEma < 18.8) {
+      this.fastFrameScore = Math.min(600, this.fastFrameScore + 1);
+      this.slowFrameScore = Math.max(0, this.slowFrameScore - 1);
+    } else {
+      this.slowFrameScore = Math.max(0, this.slowFrameScore - 0.25);
+      this.fastFrameScore = Math.max(0, this.fastFrameScore - 0.5);
+    }
+
+    // Keep MAX visually sharp by default. Only a sustained sub-43 fps cadence
+    // engages a modest 12% render-scale relief; several seconds of stable
+    // 60 fps restore the full target automatically.
+    if (this.adaptiveScale === 1 && this.slowFrameScore >= 48) {
+      this.adaptiveScale = 0.88;
+      this.slowFrameScore = 0;
+      this.fastFrameScore = 0;
+      this.width = 0;
+      this.height = 0;
+    } else if (this.adaptiveScale < 1 && this.fastFrameScore >= 480) {
+      this.adaptiveScale = 1;
+      this.slowFrameScore = 0;
+      this.fastFrameScore = 0;
+      this.width = 0;
+      this.height = 0;
+    }
   }
 
   clearHistory() {
@@ -2350,20 +2400,16 @@ export class GlitchEngine {
   drawScene(audioValues, drive, transient, lead, motion, motionAlt, pitch, pitchAmount) {
     const gl = this.gl;
     const sceneVariant = this.config.model < 25 ? 0 : this.config.model < 50 ? 1 : 2;
-    const fieldVariant = this.config.field < 16 ? 0 : 1;
-    const spaceVariant = this.config.space < 16 ? 0 : 1;
-    const programKey = `${sceneVariant}:${fieldVariant}:${spaceVariant}`;
-    let p = this.scenePrograms.get('0:0:0');
+    const programKey = String(sceneVariant);
+    let p = this.scenePrograms.get('0');
     let drawModel = this.config.model;
     let drawField = this.config.field;
     let drawSpace = this.config.space;
-    if (programKey !== '0:0:0') {
+    if (programKey !== '0') {
       if (this.ensureSceneProgram(programKey)) {
         p = this.scenePrograms.get(programKey);
       } else {
         drawModel = Math.floor(Math.abs(this.config.seed)) % 25;
-        drawField %= 16;
-        drawSpace %= 16;
       }
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.targets.scene.framebuffer);
@@ -2469,9 +2515,11 @@ export class GlitchEngine {
   }
 
   frame = (now) => {
-    const delta = Math.min(0.05, (now - this.previousFrame) / 1000);
+    const frameMilliseconds = now - this.previousFrame;
+    const delta = Math.min(0.05, frameMilliseconds / 1000);
     this.previousFrame = now;
     this.elapsed += delta;
+    this.trackFrameCadence(frameMilliseconds);
     this.resize();
     const audioValues = this.audio.update();
     const audioSilent = audioValues.every((value) => value < 0.001);
@@ -2516,6 +2564,8 @@ export class GlitchEngine {
     this.drawScene(audioValues, drive, transient, lead, motion, motionAlt, pitch, pitchAmount);
     this.drawFeedback(audioValues, transient, lead, motion, motionAlt, pitch, pitchAmount);
     this.drawPost(audioValues, transient, lead, motion, motionAlt, hue, pitch, pitchAmount);
+    this.finishPendingSceneProgram();
+    this.warmScenePrograms();
     this.silentRendered = canFreeze;
     this.animationFrame = requestAnimationFrame(this.frame);
   };

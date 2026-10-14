@@ -876,6 +876,13 @@ document.addEventListener('visibilitychange', () => {
 
 window.addEventListener('pagehide', stopCamera);
 
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  engine?.stop();
+  showError(tr('status.engineError'));
+});
+canvas.addEventListener('webglcontextrestored', () => window.location.reload());
+
 systemButton.hidden = !audio.canCaptureSystem();
 if (!audio.isAndroid) {
   systemButton.querySelector('small').textContent = tr('source.systemDesktopHint');
