@@ -13,10 +13,8 @@ function withoutQuery(uri) {
 }
 
 function normalizePath(value) {
-  let decoded = value.replace(/\\/g, '/');
-  try { decoded = decodeURIComponent(decoded); } catch { /* keep the original URI */ }
   const parts = [];
-  for (const part of decoded.split('/')) {
+  for (const part of value.replace(/\\/g, '/').split('/')) {
     if (!part || part === '.') continue;
     if (part === '..') parts.pop();
     else parts.push(part);
@@ -52,8 +50,13 @@ function createFileIndex(files) {
 }
 
 function findLocalFile(index, manifestPath, uri) {
-  const clean = normalizePath(withoutQuery(uri));
-  const relative = normalizePath(`${dirname(manifestPath)}/${clean}`);
+  let resource = withoutQuery(uri);
+  try { resource = decodeURIComponent(resource); } catch { /* keep a malformed escape literal */ }
+  resource = resource.replace(/\\/g, '/');
+  const clean = normalizePath(resource);
+  const relative = resource.startsWith('/')
+    ? clean
+    : normalizePath(`${dirname(manifestPath)}/${resource}`);
   return index.exact.get(relative.toLowerCase())
     || index.exact.get(clean.toLowerCase())
     || index.names.get(basename(clean).toLowerCase())

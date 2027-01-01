@@ -23,3 +23,24 @@ await assert.rejects(
 );
 
 console.log('Local HLS bundle OK', { playlist: '.m3u8', localSegments: true, keyUri: true });
+
+{
+  const makeFile = (name, path, body) => {
+    const file = new File([body], name);
+    Object.defineProperty(file, 'webkitRelativePath', { value: path });
+    return file;
+  };
+  const manifest = makeFile('show.m3u8', 'show/levels/show.m3u8',
+    '#EXTM3U\n#EXTINF:1,\n../shared/part%2001.ts?version=1\n#EXT-X-ENDLIST');
+  const actual = makeFile('part 01.ts', 'show/shared/part 01.ts', 'right segment');
+  const decoy = makeFile('part 01.ts', 'show/levels/shared/part 01.ts', 'wrong segment');
+  const nested = await createLocalHlsBundle([manifest, actual, decoy]);
+  try {
+    const text = await (await fetch(nested.url)).text();
+    const blobUri = text.split('\n').find((line) => line.startsWith('blob:'));
+    assert.equal(await (await fetch(blobUri)).text(), 'right segment',
+      'resolve .. relative to the selected manifest, not the manifest folder without ..');
+  } finally {
+    nested.revoke();
+  }
+}

@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "test": "node tests/audio-response.mjs && node tests/midi-map.mjs && node tests/interface-settings.mjs && node tests/i18n.mjs && node tests/hls-files.mjs && node tests/generative-seeds.mjs && node tests/performance.mjs && node tests/symbol-plan.mjs && node tests/preset-library.mjs",
-    "build": "vite build",
+    "test": "node tests/audio-response.mjs && node tests/midi-map.mjs && node tests/interface-settings.mjs && node tests/i18n.mjs && node tests/hls-files.mjs && node tests/generative-seeds.mjs && node tests/performance.mjs && node tests/symbol-plan.mjs && node tests/preset-library.mjs && node tests/pwa-offline.mjs",
+    "build": "vite build && node scripts/stamp-service-worker.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "android:add": "cap add android",
     "android:sync": "npm run build && cap sync android",
