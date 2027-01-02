@@ -3,10 +3,77 @@
 <p align="center"><strong>English</strong> · <a href="README.fr.md">French</a></p>
 
 <p align="center">
-  <a href="https://github.com/marcmalade/GL1TCH3R/releases/download/android-v0.19.0/GL1TCH3R-v0.19.0-corrige-debug.apk"><img src="docs/media/android-en.svg" width="360" alt="Download GL1TCH3R V19 for Android 6+ (debug APK)"></a>
+  <a href="https://github.com/marcmalade/GL1TCH3R/releases/latest/download/GL1TCH3R-Android.apk"><img src="docs/media/android-en.svg" width="360" alt="Download the latest Android APK"></a>
 </p>
 
 GL1TCH3R generates full-screen glitch visuals that react to sound in portrait or landscape. The desktop web app and the Capacitor app for Android share the same WebGL 2 engine.
+
+## Screenshots
+
+Click a screenshot to open it full size. The first pair shows the same seed at two simulated audio levels.
+
+<table>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>A quiet passage</strong><br>
+      <a href="docs/media/gallery/dipole-quiet.jpg"><img src="docs/media/gallery/dipole-quiet.jpg" width="100%" alt="Fine blue and violet loops on a dark background"></a><br>
+      A soft signal leaves room between the lines of the magnetic dipole.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>The same seed on a hit</strong><br>
+      <a href="docs/media/gallery/dipole-impact.jpg"><img src="docs/media/gallery/dipole-impact.jpg" width="100%" alt="Bright pink and cyan filaments converging in a vortex"></a><br>
+      A sharp attack pulls the same curves together and lights up their edges.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>Wire Horizon</strong><br>
+      <a href="docs/media/gallery/wire-horizon.jpg"><img src="docs/media/gallery/wire-horizon.jpg" width="100%" alt="A grid of colored ribbons bending toward the horizon"></a><br>
+      Follow the bass as it bends a grid of colored lines into a wave.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>Gyroid Slice</strong><br>
+      <a href="docs/media/gallery/gyroid.jpg"><img src="docs/media/gallery/gyroid.jpg" width="100%" alt="Orange and purple tiles wrapped around a spiral"></a><br>
+      A slice through a repeating surface turns into a spiral of broken tiles.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>Particle trails</strong><br>
+      <a href="docs/media/gallery/vectors.jpg"><img src="docs/media/gallery/vectors.jpg" width="100%" alt="Two streams of blue particles curling around each other"></a><br>
+      Short streaks trace the direction of each current. Tap the die to change the pattern.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>Sonar Ghosts</strong><br>
+      <a href="docs/media/gallery/sonar.jpg"><img src="docs/media/gallery/sonar.jpg" width="100%" alt="Yellow and blue ripples around a dark center"></a><br>
+      The rings linger after a beat. Adjust Release to set how quickly they settle.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>Sound and image inputs</strong><br>
+      <a href="docs/media/gallery/inputs-en.jpg"><img src="docs/media/gallery/inputs-en.jpg" width="100%" alt="Input controls with microphone gate, image sources and MIDI Learn"></a><br>
+      Choose a sound source, add a camera feed or symbols, then map a MIDI pad to the die.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>Save a performance</strong><br>
+      <a href="docs/media/gallery/library-en.jpg"><img src="docs/media/gallery/library-en.jpg" width="100%" alt="Saved seeds with buttons to save, share and import a preset"></a><br>
+      Save a seed with its response settings and share it as a .gl1tch3r file.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>Built-in guide</strong><br>
+      <a href="docs/media/gallery/help-en.jpg"><img src="docs/media/gallery/help-en.jpg" width="100%" alt="Help screen showing the language selector and six quick guides"></a><br>
+      Six short guides cover everything from choosing an input to projecting a set, in seven languages.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>Seventh Moon</strong><br>
+      <a href="docs/media/gallery/seventh-moon.jpg"><img src="docs/media/gallery/seventh-moon.jpg" width="100%" alt="Glowing green sigil and orbiting symbols on the credits screen"></a><br>
+      Open the credits and tap Seventh Moon. Each tap rearranges the sigil and its orbiting symbols.
+    </td>
+  </tr>
+</table>
 
 ## What's in V19
 
@@ -94,6 +161,6 @@ npm run android:open
 
 In Android Studio, choose **Build > Generate App Bundles or APKs > Generate APKs**.
 
-You can also [download the signed V19 debug APK](https://github.com/marcmalade/GL1TCH3R/releases/download/android-v0.19.0/GL1TCH3R-v0.19.0-corrige-debug.apk).
+You can also [download the latest Android APK](https://github.com/marcmalade/GL1TCH3R/releases/latest/download/GL1TCH3R-Android.apk).
 
 Android system audio uses `AudioPlaybackCapture` in a `MediaProjection` service. Android asks for permission each session and displays a notification while capture is active. GL1TCH3R respects each player’s capture policy and DRM restrictions. Apps such as Spotify and YouTube supply audio only when they allow capture.

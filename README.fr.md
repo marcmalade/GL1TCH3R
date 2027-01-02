@@ -3,10 +3,77 @@
 <p align="center"><strong>Français</strong> · <a href="README.md">Anglais</a></p>
 
 <p align="center">
-  <a href="https://github.com/marcmalade/GL1TCH3R/releases/download/android-v0.19.0/GL1TCH3R-v0.19.0-corrige-debug.apk"><img src="docs/media/android.svg" width="360" alt="Télécharger GL1TCH3R V19 pour Android 6+ (APK debug)"></a>
+  <a href="https://github.com/marcmalade/GL1TCH3R/releases/latest/download/GL1TCH3R-Android.apk"><img src="docs/media/android.svg" width="360" alt="Télécharger le dernier APK Android"></a>
 </p>
 
 Générateur minimal de visuels glitch audio-réactifs, pensé pour la projection plein écran en paysage ou en portrait. Le même cœur WebGL 2 tourne comme PWA sur PC et dans une coque Capacitor sur Android.
+
+## Galerie
+
+Clique sur une capture pour l’ouvrir en grand. Les deux premières montrent le même seed avec deux niveaux de signal simulés.
+
+<table>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>Un passage calme</strong><br>
+      <a href="docs/media/gallery/dipole-quiet.jpg"><img src="docs/media/gallery/dipole-quiet.jpg" width="100%" alt="Boucles bleues et violettes sur fond sombre"></a><br>
+      Sur un signal faible, on distingue chaque boucle du dipôle magnétique.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>Le même seed sur un impact</strong><br>
+      <a href="docs/media/gallery/dipole-impact.jpg"><img src="docs/media/gallery/dipole-impact.jpg" width="100%" alt="Filaments cyan et roses enroulés en vortex"></a><br>
+      Une attaque franche resserre les mêmes courbes et en illumine les contours.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>Horizon filaire</strong><br>
+      <a href="docs/media/gallery/wire-horizon.jpg"><img src="docs/media/gallery/wire-horizon.jpg" width="100%" alt="Grille de rubans multicolores qui plonge vers l’horizon"></a><br>
+      Les basses courbent la grille de fils colorés jusqu’à former une vague.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>Coupe de gyroïde</strong><br>
+      <a href="docs/media/gallery/gyroid.jpg"><img src="docs/media/gallery/gyroid.jpg" width="100%" alt="Mosaïque orange et violette en spirale"></a><br>
+      Une coupe dans une surface périodique fait apparaître une spirale de tesselles.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>Traînées de particules</strong><br>
+      <a href="docs/media/gallery/vectors.jpg"><img src="docs/media/gallery/vectors.jpg" width="100%" alt="Deux courants de particules bleues qui s’enroulent"></a><br>
+      Les traînées révèlent le sens des courants. Une pression sur le dé change le motif.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>Échos sonar</strong><br>
+      <a href="docs/media/gallery/sonar.jpg"><img src="docs/media/gallery/sonar.jpg" width="100%" alt="Ondes jaunes et bleues autour d’un centre sombre"></a><br>
+      Les anneaux persistent après la frappe. Le réglage Release détermine leur temps de retour au repos.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>Entrées audio et visuelles</strong><br>
+      <a href="docs/media/gallery/inputs-fr.jpg"><img src="docs/media/gallery/inputs-fr.jpg" width="100%" alt="Réglages du micro, des sources visuelles et de MIDI Learn"></a><br>
+      Choisis une source sonore, ajoute la caméra ou des symboles, puis associe un pad MIDI au dé.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>Retrouver un visuel</strong><br>
+      <a href="docs/media/gallery/library-fr.jpg"><img src="docs/media/gallery/library-fr.jpg" width="100%" alt="Liste des seeds avec commandes de sauvegarde, de partage et d’import"></a><br>
+      Sauvegarde un seed avec ses réglages de réaction et partage-le dans un fichier .gl1tch3r.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <strong>Guide intégré</strong><br>
+      <a href="docs/media/gallery/help-fr.jpg"><img src="docs/media/gallery/help-fr.jpg" width="100%" alt="Écran d’aide avec choix de langue et six fiches pratiques"></a><br>
+      Six fiches en sept langues te guident du choix de la source à la projection.
+    </td>
+    <td align="center" width="50%" valign="top">
+      <strong>Seventh Moon</strong><br>
+      <a href="docs/media/gallery/seventh-moon.jpg"><img src="docs/media/gallery/seventh-moon.jpg" width="100%" alt="Sigil vert lumineux entouré de symboles sur l’écran des crédits"></a><br>
+      Dans les crédits, touche Seventh Moon. Chaque pression redistribue le sigil et les symboles qui gravitent autour.
+    </td>
+  </tr>
+</table>
 
 ## Ce que contient la V19
 
@@ -86,6 +153,6 @@ npm run android:open
 
 Dans Android Studio : **Build > Generate App Bundles or APKs > Generate APKs**.
 
-[Télécharger l’APK de débogage signé de la V19](https://github.com/marcmalade/GL1TCH3R/releases/download/android-v0.19.0/GL1TCH3R-v0.19.0-corrige-debug.apk).
+[Télécharger le dernier APK Android](https://github.com/marcmalade/GL1TCH3R/releases/latest/download/GL1TCH3R-Android.apk).
 
 Le mode « son système » Android utilise `AudioPlaybackCapture` dans un service `MediaProjection`. Android demande un consentement à chaque session et affiche une notification tant que la capture est active. Spotify, YouTube et les autres lecteurs ne produiront un signal que si leur politique Android autorise la capture; GL1TCH3R ne tente pas de contourner les flux protégés ou DRM.

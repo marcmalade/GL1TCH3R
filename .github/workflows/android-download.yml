@@ -1,0 +1,45 @@
+name: Android download
+
+on:
+  release:
+    types: [published, released, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-download
+  cancel-in-progress: false
+
+jobs:
+  publish-apk:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'release' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    steps:
+      - name: Give the latest APK a permanent download name
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          stable=GL1TCH3R-Android.apk
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
+          if jq -e --arg name "$stable" 'any(.assets[]; .name == $name and .state == "uploaded")' <<<"$release" >/dev/null; then
+            echo "The latest release already has its Android download."
+            exit 0
+          fi
+
+          apks=$(jq '[.assets[] | select(.state == "uploaded" and (.name | ascii_downcase | endswith(".apk")))]' <<<"$release")
+          if [[ $(jq length <<<"$apks") != 1 ]]; then
+            echo "::error::Attach a single APK and rerun this workflow, or upload the intended APK as $stable."
+            exit 1
+          fi
+
+          tag=$(jq -er '.tag_name' <<<"$release")
+          asset_id=$(jq -er '.[0].id' <<<"$apks")
+          digest=$(jq -er '.[0].digest' <<<"$apks")
+          cd "$RUNNER_TEMP"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" > "$stable"
+          test "sha256:$(sha256sum "$stable" | cut -d ' ' -f1)" = "$digest"
+          gh release upload --repo "$GITHUB_REPOSITORY" -- "$tag" "$stable"
