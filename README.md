@@ -3,7 +3,7 @@
 <p align="center"><strong>English</strong> · <a href="README.fr.md">French</a></p>
 
 <p align="center">
-  <a href="https://github.com/marcmalade/GL1TCH3R/raw/refs/heads/codex/initial-private-release/release/GL1TCH3R-debug.apk"><img src="docs/media/android-en.svg" width="360" alt="Download GL1TCH3R V19 for Android 6+ (debug APK)"></a>
+  <a href="https://github.com/marcmalade/GL1TCH3R/releases/download/android-v0.19.0/GL1TCH3R-v0.19.0-corrige-debug.apk"><img src="docs/media/android-en.svg" width="360" alt="Download GL1TCH3R V19 for Android 6+ (debug APK)"></a>
 </p>
 
 GL1TCH3R generates full-screen glitch visuals that react to sound in portrait or landscape. The desktop web app and the Capacitor app for Android share the same WebGL 2 engine.
@@ -94,6 +94,6 @@ npm run android:open
 
 In Android Studio, choose **Build > Generate App Bundles or APKs > Generate APKs**.
 
-You can also [download the signed V19 debug APK](https://github.com/marcmalade/GL1TCH3R/raw/refs/heads/codex/initial-private-release/release/GL1TCH3R-debug.apk).
+You can also [download the signed V19 debug APK](https://github.com/marcmalade/GL1TCH3R/releases/download/android-v0.19.0/GL1TCH3R-v0.19.0-corrige-debug.apk).
 
 Android system audio uses `AudioPlaybackCapture` in a `MediaProjection` service. Android asks for permission each session and displays a notification while capture is active. GL1TCH3R respects each player’s capture policy and DRM restrictions. Apps such as Spotify and YouTube supply audio only when they allow capture.

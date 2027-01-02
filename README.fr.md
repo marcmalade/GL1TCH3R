@@ -3,7 +3,7 @@
 <p align="center"><strong>Français</strong> · <a href="README.md">Anglais</a></p>
 
 <p align="center">
-  <a href="https://github.com/marcmalade/GL1TCH3R/raw/refs/heads/codex/initial-private-release/release/GL1TCH3R-debug.apk"><img src="docs/media/android.svg" width="360" alt="Télécharger GL1TCH3R V19 pour Android 6+ (APK debug)"></a>
+  <a href="https://github.com/marcmalade/GL1TCH3R/releases/download/android-v0.19.0/GL1TCH3R-v0.19.0-corrige-debug.apk"><img src="docs/media/android.svg" width="360" alt="Télécharger GL1TCH3R V19 pour Android 6+ (APK debug)"></a>
 </p>
 
 Générateur minimal de visuels glitch audio-réactifs, pensé pour la projection plein écran en paysage ou en portrait. Le même cœur WebGL 2 tourne comme PWA sur PC et dans une coque Capacitor sur Android.
@@ -86,6 +86,6 @@ npm run android:open
 
 Dans Android Studio : **Build > Generate App Bundles or APKs > Generate APKs**.
 
-[Télécharger l’APK de débogage signé de la V19](https://github.com/marcmalade/GL1TCH3R/raw/refs/heads/codex/initial-private-release/release/GL1TCH3R-debug.apk).
+[Télécharger l’APK de débogage signé de la V19](https://github.com/marcmalade/GL1TCH3R/releases/download/android-v0.19.0/GL1TCH3R-v0.19.0-corrige-debug.apk).
 
 Le mode « son système » Android utilise `AudioPlaybackCapture` dans un service `MediaProjection`. Android demande un consentement à chaque session et affiche une notification tant que la capture est active. Spotify, YouTube et les autres lecteurs ne produiront un signal que si leur politique Android autorise la capture; GL1TCH3R ne tente pas de contourner les flux protégés ou DRM.
