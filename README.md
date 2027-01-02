@@ -1,5 +1,9 @@
 # GL1TCH3R
 
+<p align="center">
+  <a href="https://github.com/marcmalade/GL1TCH3R/raw/refs/heads/codex/initial-private-release/release/GL1TCH3R-debug.apk"><img src="docs/media/android.svg" width="360" alt="Télécharger GL1TCH3R V19 pour Android 6+ (APK debug)"></a>
+</p>
+
 Générateur minimal de visuels glitch audio-réactifs, pensé pour la projection plein écran en paysage ou en portrait. Le même cœur WebGL 2 tourne comme PWA sur PC et dans une coque Capacitor sur Android.
 
 ## Ce que contient la V19
